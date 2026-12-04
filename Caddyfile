@@ -1,0 +1,6 @@
+# HTTPS for Anoos Replies. DOMAIN comes from .env (an sslip.io name for the
+# VM's public IP); Caddy fetches and renews the certificate by itself.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy web:3000
+}

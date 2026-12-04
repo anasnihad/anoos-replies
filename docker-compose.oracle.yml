@@ -1,0 +1,38 @@
+# Anoos Replies on one Oracle Cloud Always Free VM.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.app.yml \
+#     -f docker-compose.oracle.yml up -d --build
+#
+# Adds Caddy in front of the web app for automatic HTTPS on $DOMAIN (an
+# sslip.io name built from the VM's public IP, set in .env by the setup
+# script), and stops publishing Postgres, Redis and the raw web port on the
+# host, so only 80/443 are reachable.
+
+services:
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  web:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:
