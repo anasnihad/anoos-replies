@@ -4,7 +4,6 @@ import LanguageSwitcher from "@/components/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
 import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
-import { ZernioConnection } from "@/components/zernio-connection";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 
 interface SettingsData {
@@ -124,7 +123,7 @@ export default function SettingsPage() {
   }
 
   if (loading) {
-    return <div className="panel rounded p-8 h-64" />;
+    return <div className="panel rounded-2xl p-8 h-64" />;
   }
 
   const accounts = data?.instagramAccounts ?? [];
@@ -141,15 +140,27 @@ export default function SettingsPage() {
         <InstagramConnectNotice />
       </Suspense>
 
-      <section className="panel rounded p-4 sm:p-6 space-y-3">
+      <section className="panel flex items-center justify-between gap-4 p-4 sm:p-6">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-muted">{t("Usage")}</p>
+          <p className="mt-1 text-2xl font-black">{t("Free forever")}</p>
+          <p className="mt-1 text-sm text-muted">{t("All features unlocked")}</p>
+        </div>
+        <span className="rounded-md border border-success/60 bg-success/15 px-3 py-1 text-sm font-bold text-success">
+          ∞
+        </span>
+      </section>
+
+      <section className="panel rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="text-base font-semibold">{t("Interface language")}</h2>
         <LanguageSwitcher />
         <p className="text-sm text-muted">{t("Saved in this browser. Campaign messages stay unchanged.")}</p>
       </section>
 
-      <ZernioConnection canManage={canManageMembers} />
+      {/* Anoos runs on its own Meta app, so the paid Zernio connector is not
+          offered here. */}
 
-      <section className="panel rounded p-4 sm:p-6">
+      <section className="panel rounded-2xl p-4 sm:p-6">
         <h2 className="text-base font-semibold mb-6">{t("Instagram Connection")}</h2>
 
         <div className="space-y-4">
@@ -230,7 +241,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="panel rounded p-4 sm:p-6">
+      <section className="panel rounded-2xl p-4 sm:p-6">
         <h2 className="text-base font-semibold mb-6">{t("Team")}</h2>
         <div className="space-y-3">
           {membersData?.members.map((member) => (
@@ -332,7 +343,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="panel rounded p-4 sm:p-6">
+      <section className="panel rounded-2xl p-4 sm:p-6">
         <h2 className="text-base font-semibold mb-6">{t("Usage")}</h2>
         <div className="flex items-center justify-between gap-3 py-3">
           <div>
