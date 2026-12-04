@@ -5,24 +5,27 @@
    cream #EFE3CA, peach #EDB9A1, mauve grey #ADA4A6. */
 
 @theme inline {
-  --color-background: #fffcf6;
-  --color-foreground: #3b2621;
-  --color-surface: #f8f0e1;
-  --color-surface-hover: #efe3ca;
-  --color-border: #e6d6bd;
-  --color-border-hover: #d8bfa3;
-  --color-muted: #7d6e6c;
-  --color-accent: #00666b;
-  --color-accent-hover: #004e52;
-  --color-success: #16a34a;
-  --color-error: #dc2626;
+  /* Dark app shell built from the reference palette. */
+  --color-background: #15100e;
+  --color-foreground: #f4eadb;
+  --color-surface: #221917;
+  --color-surface-hover: #2e2320;
+  --color-border: #372a26;
+  --color-border-hover: #4d3c37;
+  --color-muted: #ada4a6;
+  --color-accent: #00838a;
+  --color-accent-hover: #00666b;
+  --color-accent-soft: #5fc3c8;
+  --color-live: #ef7d3c;
+  --color-success: #2fbf71;
+  --color-error: #f0624d;
   --color-warning: #dd6f30;
   --font-sans: system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -60,6 +63,7 @@ select:focus-visible {
 .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: 1rem;
 }
 
 /* Kept as no-op aliases so existing markup degrades to plain surfaces
