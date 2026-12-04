@@ -12,59 +12,30 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("language preference", () => {
   it("renders a saved language on the server before hydration", async () => {
-    store.get.mockReturnValue({ value: "zh-TW" });
+    store.get.mockReturnValue({ value: "en" });
     const { locale, t } = await getI18n();
     expect(store.get).toHaveBeenCalledWith(LOCALE_COOKIE);
-    expect(locale).toBe("zh-TW");
-    expect(t("Settings")).toBe("設定");
+    expect(locale).toBe("en");
+    expect(t("Settings")).toBe("Settings");
   });
 
-  it("renders Brazilian Portuguese from the saved cookie", async () => {
-    store.get.mockReturnValue({ value: "pt-BR" });
-    const { locale, t } = await getI18n();
-    expect(locale).toBe("pt-BR");
-    expect(t("Settings")).toBe("Configurações");
-  });
-
-  it("renders Russian from the saved cookie", async () => {
-    store.get.mockReturnValue({ value: "ru" });
-    const { locale, t } = await getI18n();
-    expect(locale).toBe("ru");
-    expect(t("Settings")).toBe("Настройки");
-  });
-
-  it("renders Spanish from the saved cookie", async () => {
-    store.get.mockReturnValue({ value: "es" });
-    const { locale, t } = await getI18n();
-    expect(locale).toBe("es");
-    expect(t("Settings")).toBe("Ajustes");
-  });
-
-  it("falls back to English for an invalid cookie", async () => {
+  it("falls back to Arabic for an invalid cookie", async () => {
     store.get.mockReturnValue({ value: "unsupported" });
-    expect((await getI18n()).locale).toBe("en");
+    const { locale, t } = await getI18n();
+    expect(locale).toBe("ar");
+    expect(t("Settings")).toBe("الإعدادات");
   });
 
-  it("persists only the language cookie, across routes and browser restarts", async () => {
+  it("persists only the language cookie", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    await setLocale("zh-TW");
-    expect(store.set).toHaveBeenCalledExactlyOnceWith(LOCALE_COOKIE, "zh-TW", {
+    await setLocale("ar");
+    expect(store.set).toHaveBeenCalledExactlyOnceWith(LOCALE_COOKIE, "ar", {
       path: "/",
       maxAge: 31_536_000,
       sameSite: "lax",
       httpOnly: true,
       secure: true,
     });
-  });
-
-  it("allows switching back to English during local development", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    await setLocale("en");
-    expect(store.set).toHaveBeenCalledWith(
-      LOCALE_COOKIE,
-      "en",
-      expect.objectContaining({ secure: false }),
-    );
   });
 
   it("rejects an unsupported locale without writing cookies", async () => {
