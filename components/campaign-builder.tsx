@@ -177,10 +177,12 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   const [secondLinkOpen, setSecondLinkOpen] = useState(false);
   const [secondaryDestinationUrl, setSecondaryDestinationUrl] = useState("");
   const [secondaryButtonLabel, setSecondaryButtonLabel] = useState("Open link");
-  const [requireFollow, setRequireFollow] = useState(false);
-  const [followPromptMessage, setFollowPromptMessage] = useState("");
+  const [requireFollow, setRequireFollow] = useState(true);
+  const [followPromptMessage, setFollowPromptMessage] = useState(
+    "قبل ما أبعتلك الرابط لازم تكون متابع الحساب 🌿 تابع الحساب وبعدين اضغط الزر تحت وببعتلك ياه فورا",
+  );
   const [followPromptButtonLabel, setFollowPromptButtonLabel] =
-    useState("i'm following");
+    useState("تابعت ✅");
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [followUpMessage, setFollowUpMessage] = useState("");
   const [followUpDelayMinutes, setFollowUpDelayMinutes] = useState(0);
@@ -858,7 +860,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                 <textarea
                   value={followPromptMessage}
                   onChange={(e) => setFollowPromptMessage(e.target.value)}
-                  placeholder={t("quick favor before i send your link. i don't make any money from this, it's free. if you want to support me, just don't unfollow after, and star the repo on github if it helps you. tap the button once you're following and i'll send it over")}
+                  placeholder={t("Before I send your link, you need to follow this account 🌿 Follow, then tap the button below and I'll send it right away")}
                   rows={3}
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 focus:border-accent/40 focus:outline-none resize-none"
                   maxLength={1000}
@@ -871,7 +873,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   maxLength={20}
                 />
                 <p className="text-xs text-muted">
-                  {t("We send the link only after they tap the button and Instagram confirms the follow. If it can't be verified, we send it anyway.")}
+                  {t("We send the link only after they tap the button and Instagram confirms the follow. If the follow can't be confirmed, we refuse and ask them to follow first.")}
                 </p>
               </div>
             )}

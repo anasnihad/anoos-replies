@@ -7,20 +7,11 @@ import { useI18n } from "@/lib/i18n/provider";
 function LanguageOptions() {
   return (
     <>
+      <option value="ar" lang="ar">
+        العربية
+      </option>
       <option value="en" lang="en">
         English
-      </option>
-      <option value="zh-TW" lang="zh-TW">
-        繁體中文
-      </option>
-      <option value="pt-BR" lang="pt-BR">
-        Português (Brasil)
-      </option>
-      <option value="ru" lang="ru">
-        Русский
-      </option>
-      <option value="es" lang="es">
-        Español
       </option>
     </>
   );
@@ -43,7 +34,7 @@ export default function LanguageSwitcher({
       <div className="pointer-events-auto relative z-10 inline-block">
         <label className="relative inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted transition-colors hover:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
           <span className="sr-only">{t("Language")}</span>
-          <span aria-hidden="true">{locale.split("-")[0].toUpperCase()}</span>
+          <span aria-hidden="true">{locale === "ar" ? "ع" : "EN"}</span>
           <svg
             viewBox="0 0 256 256"
             fill="currentColor"

@@ -8,6 +8,8 @@
 
 import LanguageSwitcher from "@/components/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
+import { BRAND_NAME } from "@/lib/i18n";
+import { LogoMark } from "@/components/site/logo";
 import Link from "next/link";
 import Image from "next/image";
 import { zernioLink } from "@/lib/zernio-links";
@@ -35,7 +37,7 @@ export default function Sidebar({
   onClose,
   workspaceName,
 }: SidebarProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const pathname = usePathname();
 
   return (
@@ -62,8 +64,9 @@ export default function Sidebar({
           className="px-6 py-5 border-b border-border"
           style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
         >
-          <Link href="/dashboard" className="text-base font-semibold">
-            OpenReply
+          <Link href="/dashboard" className="flex items-center gap-2 text-base font-semibold text-accent">
+            <LogoMark className="h-7 w-7" />
+            <span>{BRAND_NAME[locale]}</span>
           </Link>
         </div>
 
