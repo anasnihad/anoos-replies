@@ -132,7 +132,7 @@ export default function CampaignDetailPage() {
   }
   if (notFound || !campaign) {
     return (
-      <div className="panel rounded p-8 text-center">
+      <div className="panel rounded-2xl p-8 text-center">
         <p className="text-sm text-muted">{t("Campaign not found.")}</p>
         <button
           onClick={() => router.push("/campaigns")}
@@ -241,7 +241,7 @@ export default function CampaignDetailPage() {
           <Summary title={t("They must follow first")}>
             <FieldBox>
               {campaign.followPromptMessage ||
-                "quick favor before i send your link. i don't make any money from this, it's free. if you want to support me, just don't unfollow after, and star the repo on github if it helps you. tap the button once you're following and i'll send it over"}
+                "Before I send your link, you need to follow this account 🌿 Follow, then tap the button below and I'll send it right away"}
             </FieldBox>
             <FieldBox>
               {campaign.followPromptButtonLabel || "i'm following"}
@@ -328,7 +328,7 @@ export default function CampaignDetailPage() {
         {tab === "insights" && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {metrics.map((m) => (
-              <div key={m.label} className="panel rounded p-4">
+              <div key={m.label} className="panel rounded-2xl p-4">
                 <p className="text-sm text-muted">{m.label}</p>
                 <p className="mt-1 text-2xl font-semibold text-foreground">
                   {m.value}
