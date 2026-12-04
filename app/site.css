@@ -3,16 +3,16 @@
    Spacing: 2 4 8 12 16 24 32 40 48 64 80 96. Radius: 4 6 8 12 16 24 full. */
 
 .site {
-  --bg: #faf9f6;
+  --bg: #fffcf6;
   --s1: #ffffff;
-  --s2: #f3f3ee;
+  --s2: #f8f0e1;
   --s3: #deded7;
   --s4: #cfcfc6;
-  --fg: #22221f;
-  --muted: #62625e;
-  --dim: #8b8b85;
-  --orange: #c4490c;
-  --peach: #f6e6d8;
+  --fg: #3b2621;
+  --muted: #7d6e6c;
+  --dim: #ada4a6;
+  --orange: #00666b;
+  --peach: #edb9a1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--bg);
   color: var(--fg);
@@ -104,7 +104,7 @@
 @media (min-width: 1100px) { .header .wrap { width: min(100% - 64px, 1280px); } }
 .wordmark {
   display: inline-flex; align-items: center; gap: 0.2em;
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, "SF Arabic", "Geeza Pro", Tahoma, sans-serif;
   font-weight: 300; font-size: 24px; line-height: 32px; letter-spacing: -0.04em;
 }
 .wordmark-mark { height: 0.95em; width: auto; flex-shrink: 0; }

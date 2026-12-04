@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
-/* ManyChat Alternative — Design System
-   Plain and functional. No gradients, glass, glow, or animation. */
+/* Anoos Replies (انوس للردود) — design system.
+   Palette: deep teal #00666B, burnt orange #DD6F30, cocoa #3B2621,
+   cream #EFE3CA, peach #EDB9A1, mauve grey #ADA4A6. */
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #18181b;
-  --color-surface: #f7f7f8;
-  --color-surface-hover: #efeff1;
-  --color-border: #e4e4e7;
-  --color-border-hover: #d4d4d8;
-  --color-muted: #71717a;
-  --color-accent: #f97316;
-  --color-accent-hover: #ea580c;
+  --color-background: #fffcf6;
+  --color-foreground: #3b2621;
+  --color-surface: #f8f0e1;
+  --color-surface-hover: #efe3ca;
+  --color-border: #e6d6bd;
+  --color-border-hover: #d8bfa3;
+  --color-muted: #7d6e6c;
+  --color-accent: #00666b;
+  --color-accent-hover: #004e52;
   --color-success: #16a34a;
   --color-error: #dc2626;
-  --color-warning: #d97706;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-warning: #dd6f30;
+  --font-sans: system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
