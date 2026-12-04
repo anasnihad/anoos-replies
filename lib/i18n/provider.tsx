@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo } from "react";
-import { createI18n, type Locale } from "./index";
+import { createI18n, localeDir, type Locale } from "./index";
 
 // Shared components on the English marketing pages work without a provider.
 const I18nContext = createContext(createI18n("en"));
@@ -16,16 +16,19 @@ export function I18nProvider({
   const value = useMemo(() => createI18n(locale), [locale]);
 
   useEffect(() => {
-    const previous = document.documentElement.lang;
-    document.documentElement.lang = locale;
+    const html = document.documentElement;
+    const previous = { lang: html.lang, dir: html.dir };
+    html.lang = locale;
+    html.dir = localeDir(locale);
     return () => {
-      document.documentElement.lang = previous;
+      html.lang = previous.lang;
+      html.dir = previous.dir;
     };
   }, [locale]);
 
   return (
     <I18nContext.Provider value={value}>
-      <div lang={locale} className="contents">
+      <div lang={locale} dir={localeDir(locale)} className="contents">
         {children}
       </div>
     </I18nContext.Provider>

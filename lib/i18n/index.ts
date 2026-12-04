@@ -1,30 +1,27 @@
-import esCatalog from "./es.json";
-import ptBRCatalog from "./pt-BR.json";
-import ruCatalog from "./ru.json";
-import zhTW from "./zh-TW.json";
+import arCatalog from "./ar.json";
 
-export const LOCALE_COOKIE = "openreply-locale";
-export type Locale = "en" | "zh-TW" | "pt-BR" | "ru" | "es";
-export type MessageKey = keyof typeof zhTW;
+export const LOCALE_COOKIE = "anoos-locale";
+export type Locale = "ar" | "en";
+export type MessageKey = keyof typeof arCatalog;
 
-// Every catalog must translate exactly the same English keys. `satisfies` makes
-// a missing key a compile error instead of an `undefined` at render time.
-const ptBR = ptBRCatalog satisfies Record<MessageKey, string>;
-const ru = ruCatalog satisfies Record<MessageKey, string>;
-const es = esCatalog satisfies Record<MessageKey, string>;
-const catalogs: Record<Exclude<Locale, "en">, Record<MessageKey, string>> = {
-  "zh-TW": zhTW,
-  "pt-BR": ptBR,
-  ru,
-  es,
-};
+// Arabic is the default interface language; English is the source language of
+// the message keys. `satisfies` keeps the Arabic catalog complete.
+const ar = arCatalog satisfies Record<MessageKey, string>;
+const catalogs: Record<Exclude<Locale, "en">, Record<MessageKey, string>> = { ar };
+
+export const DEFAULT_LOCALE: Locale = "ar";
+export const BRAND_NAME = { ar: "انوس للردود", en: "Anoos Replies" } as const;
 
 export function isLocale(value: unknown): value is Locale {
-  return value === "en" || value === "zh-TW" || value === "pt-BR" || value === "ru" || value === "es";
+  return value === "en" || value === "ar";
 }
 
 export function resolveLocale(value: unknown): Locale {
-  return isLocale(value) ? value : "en";
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
+export function localeDir(locale: Locale): "rtl" | "ltr" {
+  return locale === "ar" ? "rtl" : "ltr";
 }
 
 type Placeholders<S extends string> =
@@ -68,7 +65,10 @@ const labels: Record<string, StaticMessageKey> = {
 
 export function createI18n(locale: Locale) {
   function t<K extends MessageKey>(key: K, ...args: MessageArgs<K>): string {
-    const message = locale === "en" ? key : catalogs[locale][key];
+    const message = (locale === "en" ? key : catalogs[locale][key]).replace(
+      /OpenReply/g,
+      BRAND_NAME[locale],
+    );
     const values = args[0] as Record<string, string | number> | undefined;
     return message.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
       values?.[name] === undefined ? placeholder : String(values[name]),
