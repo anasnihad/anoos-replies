@@ -1,5 +1,6 @@
 import { EMAIL_PROVIDER_ID, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
+import { BRAND_NAME } from "@/lib/i18n";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
 import { DemoNotice } from "@/components/demo-notice";
 import { isPublicDemoHost } from "@/lib/env";
@@ -29,7 +30,7 @@ export default async function LoginPage({
     template?: string;
   }>;
 }) {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   if (await isPublicDemoHost()) {
     return (
       <div className={`${siteClass} auth`}>
@@ -76,9 +77,6 @@ export default async function LoginPage({
 
   return (
     <div className={`${siteClass} auth`}>
-      <Link href="/" className="auth-back body-5">
-        <CaretLeftIcon /> Back to home
-      </Link>
       <div style={{ width: "100%", maxWidth: 416 }}>
         <DemoNotice variant="panel" />
         <div className="auth-card">
@@ -90,7 +88,7 @@ export default async function LoginPage({
                 ) : (
                   <>
                     <LogoMark className="wordmark-mark" />
-                    <span>OpenReply</span>
+                    <span>{BRAND_NAME[locale]}</span>
                   </>
                 )}
               </h1>
