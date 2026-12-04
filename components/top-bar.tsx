@@ -11,15 +11,15 @@ import { useI18n } from "@/lib/i18n/provider";
 import { usePathname } from "next/navigation";
 
 const pageTitles: Record<string, StaticMessageKey> = {
-  "/dashboard": "Dashboard",
+  "/dashboard": "Home",
   "/overview": "Overview",
   "/inbox": "Inbox",
   "/campaigns/import": "Import campaigns",
-  "/campaigns": "Campaigns",
+  "/campaigns": "Automation",
   "/campaigns/new": "New Campaign",
-  "/automations": "Campaigns",
+  "/automations": "Automation",
   "/automations/new": "New Campaign",
-  "/logs": "DM Logs",
+  "/logs": "Contacts",
   "/settings": "Settings",
   "/diagnostics": "Diagnostics",
 };
@@ -44,7 +44,7 @@ export default function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-border bg-background"
+      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-border/60 bg-background/95 backdrop-blur"
       // Installed to the home screen the app starts at the very top of the
       // display, so without this the title sits under the clock and battery.
       // The inset is 0 in a browser tab and on desktop.
@@ -56,16 +56,18 @@ export default function TopBar({
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
         <button
           onClick={onMenuClick}
-          className="lg:hidden shrink-0 px-2.5 py-1.5 rounded border border-border text-sm text-muted hover:text-foreground"
+          className="lg:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-surface-hover"
           aria-label={t("Toggle sidebar")}
         >
-          {t("Menu")}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+          </svg>
         </button>
-        <h1 className="truncate text-base font-semibold sm:text-lg">{t(title)}</h1>
+        <h1 className="truncate text-2xl font-black tracking-tight sm:text-2xl">{t(title)}</h1>
       </div>
 
       {instagramAccountCount > 0 ? (
-        <p className="shrink-0 truncate text-sm text-muted">
+        <p className="shrink-0 truncate rounded-full border border-border px-3 py-1 text-sm text-muted" dir="ltr">
           {instagramAccountCount > 1
             ? t("{count} accounts", { count: instagramAccountCount })
             : `@${instagramUsername}`}

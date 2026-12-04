@@ -72,7 +72,7 @@ function Section({
 }) {
   return (
     <div className="space-y-3">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">{title}</h2>
       {children}
     </div>
   );
@@ -119,7 +119,7 @@ function Toggle({
       type="button"
       onClick={onToggle}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-        on ? "bg-accent" : "bg-zinc-300"
+        on ? "bg-accent" : "bg-border-hover"
       }`}
     >
       <span
@@ -546,7 +546,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
 
   if (notFound) {
     return (
-      <div className="panel rounded p-8 text-center">
+      <div className="panel rounded-2xl p-8 text-center">
         <p className="text-sm text-muted">{t("Campaign not found.")}</p>
         <button
           onClick={() => router.push("/campaigns")}
