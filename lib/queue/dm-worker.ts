@@ -65,6 +65,12 @@ import { hashRecipientId } from "@/lib/tracking/server";
 
 import { ZernioApiError } from "@/lib/zernio/client";
 
+// Anoos Replies talks to an Arabic-speaking audience: when a campaign leaves
+// the follow prompt blank, this is what non-followers are sent.
+const DEFAULT_FOLLOW_PROMPT =
+  "قبل ما أبعتلك الرابط لازم تكون متابع الحساب 🌿 تابع الحساب وبعدين اضغط الزر تحت وببعتلك ياه فورا";
+const DEFAULT_FOLLOW_BUTTON = "تابعت ✅";
+
 const BACKOFF_DELAYS = [5 * 60 * 1000, 15 * 60 * 1000, 45 * 60 * 1000];
 
 // How long to wait before re-checking a follow that came back false: one
@@ -762,7 +768,7 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
         const promptText = renderMessageWithoutLink({
           message:
             automation.followPromptMessage ||
-            "quick favor before i send your link. i don't make any money from this, it's free. if you want to support me, just don't unfollow after, and star the repo on github if it helps you. tap the button once you're following and i'll send it over",
+            DEFAULT_FOLLOW_PROMPT,
           commenterName,
         });
         await sendPrivateReplyWithButton({
@@ -770,7 +776,7 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           instagramAccountId: automation.instagramAccount.instagramId,
           commentId: commentId,
           text: promptText,
-          buttonTitle: automation.followPromptButtonLabel || "i'm following",
+          buttonTitle: automation.followPromptButtonLabel || DEFAULT_FOLLOW_BUTTON,
           payload: `followcheck:${automation.id}`,
           postId: mediaId,
         });
@@ -1145,9 +1151,10 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
   // Follow-gate: before revealing the link, verify the user follows. On a
   // `followcheck:` tap a non-follower gets the prompt again (no quota spent);
   // on a read fallback a non-follower is silently skipped — the gate must not
-  // be bypassable by just reading the DM and waiting. On a tap, following or
-  // unverifiable (null) falls through and delivers the link — fail-open so a
-  // real follower is never trapped.
+  // be bypassable by just reading the DM and waiting. Anoos runs the gate
+  // fail-closed: only a confirmed follow (true) delivers the link. An
+  // unverifiable answer (null) gets the same re-checks as `false`, then the
+  // request is refused and the person is asked to follow first.
   if ((isFollowCheck || fallback) && automation.requireFollow) {
     const follows = await getUserFollowStatus({
       context: accessToken,
@@ -1158,7 +1165,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
     // "User consent is required", i.e. null), so failing open here handed the
     // link to anyone who read the opening DM and waited, follower or not.
     if (fallback && follows !== true) return;
-    if (follows === false) {
+    if (follows !== true) {
       if (fallback) return;
 
       // A tap on an opening-DM button is not a claim to follow — most people
@@ -1232,7 +1239,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
       const promptText = renderMessageWithoutLink({
         message:
           automation.followPromptMessage ||
-          "quick favor before i send your link. i don't make any money from this, it's free. if you want to support me, just don't unfollow after, and star the repo on github if it helps you. tap the button once you're following and i'll send it over",
+          DEFAULT_FOLLOW_PROMPT,
         commenterName,
       });
       try {
@@ -1245,7 +1252,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
               userId: userId,
               text: promptText,
               buttonTitle:
-                automation.followPromptButtonLabel || "i'm following",
+                automation.followPromptButtonLabel || DEFAULT_FOLLOW_BUTTON,
               payload: `followcheck:${automation.id}`,
             }),
         });
@@ -1620,7 +1627,7 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
         const promptText = renderMessageWithoutLink({
           message:
             automation.followPromptMessage ||
-            "Almost there! Follow me and tap the button below to grab your link 💛",
+            DEFAULT_FOLLOW_PROMPT,
           commenterName,
         });
         await sendDirectMessageWithButton({
@@ -1628,7 +1635,7 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
           instagramAccountId: automation.instagramAccount.instagramId,
           userId: senderId,
           text: promptText,
-          buttonTitle: automation.followPromptButtonLabel || "I'm following ✅",
+          buttonTitle: automation.followPromptButtonLabel || DEFAULT_FOLLOW_BUTTON,
           payload: `followcheck:${automation.id}`,
         });
       } else {
