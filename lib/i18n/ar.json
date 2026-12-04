@@ -307,7 +307,7 @@
   "Send it": "أرسلها",
   "Send me the link": "أرسل لي الرابط",
   "Sending…": "جار الإرسال…",
-  "Sends": "عمليات الإرسال",
+  "Sends": "الإرسال",
   "Sent": "مرسلة",
   "Sent replies": "الردود المرسلة",
   "Sent replies and tracked clicks by day.": "الردود المرسلة والنقرات المتتبعة حسب اليوم.",
@@ -468,5 +468,11 @@
   "{name} Campaign Report": "تقرير حملة {name}",
   "{type} post": "منشور {type}",
   "”": "”",
-  "← Campaigns": "→ الحملات"
+  "← Campaigns": "→ الحملات",
+  "Home": "الرئيسية",
+  "Contacts": "جهات الاتصال",
+  "Automation": "الأتمتة",
+  "Free forever": "مجاني بالكامل",
+  "All features unlocked": "كل الميزات مفتوحة — بدون اشتراك",
+  "Messages": "الرسائل"
 }
