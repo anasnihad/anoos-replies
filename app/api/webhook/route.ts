@@ -6,6 +6,10 @@ import {
 } from "@/lib/meta/webhook";
 import { processInstagramWebhook } from "@/lib/queue/process-webhook";
 
+// With QUEUE_MODE=serverless the replies are sent right after this response
+// (see lib/queue/serverless-queue.ts), so give the function time to finish.
+export const maxDuration = 60;
+
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
