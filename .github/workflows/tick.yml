@@ -1,13 +1,13 @@
 # Anoos Replies runs without a worker on Vercel (QUEUE_MODE=serverless).
-# This calls the app's tick every 5 minutes so delayed messages (follow-ups,
+# This calls the app's tick every 15 minutes so delayed messages (follow-ups,
 # paced sends, retries) and the comment polling safety net keep running.
-# Set the repository variable ANOOS_URL (Settings > Secrets and variables >
-# Actions > Variables) to the app's address, e.g. https://anoos-replies.vercel.app
+# Every 15 minutes keeps the free Neon database inside its monthly compute.
+# Override the address with the repository variable ANOOS_URL if it changes.
 name: Anoos tick
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -16,5 +16,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Call the app tick
-        if: ${{ vars.ANOOS_URL != '' }}
-        run: curl -fsS -m 90 "${{ vars.ANOOS_URL }}/api/cron/tick" || echo "tick failed"
+        run: curl -fsS -m 90 "${{ vars.ANOOS_URL || 'https://anoos-replies.vercel.app' }}/api/cron/tick" || echo "tick failed"
