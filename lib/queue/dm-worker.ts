@@ -1745,6 +1745,30 @@ async function processJob(job: Job<DmQueueJob>): Promise<void> {
   }
 }
 
+// ─── Serverless queue entry points ──────────────────────────────────────────
+// QUEUE_MODE=serverless runs jobs through the same code without a BullMQ
+// Worker. Its job objects carry only the fields this file reads.
+
+export type QueuedJobLike = {
+  id: string;
+  name: string;
+  data: DmQueueJob;
+  attemptsMade: number;
+};
+
+export function processQueuedJob(job: QueuedJobLike): Promise<void> {
+  return processJob(job as unknown as Job<DmQueueJob>);
+}
+
+export function recordQueuedJobFailure(job: QueuedJobLike, error: Error) {
+  return recordWorkerFailure(job as unknown as Job<DmQueueJob>, error);
+}
+
+/** Delay before retry number `attemptsMade`, as the BullMQ worker uses. */
+export function backoffDelay(attemptsMade: number): number {
+  return BACKOFF_DELAYS[Math.min(attemptsMade - 1, BACKOFF_DELAYS.length - 1)];
+}
+
 async function recordWorkerFailure(
   job: Job<DmQueueJob> | undefined,
   error: Error

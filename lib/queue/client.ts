@@ -90,9 +90,40 @@ export const POSTBACK_JOB_NAME = "process-postback";
 export const FOLLOWUP_JOB_NAME = "process-followup";
 export const MESSAGE_JOB_NAME = "process-message";
 
+/** True when jobs run inside the web app instead of a BullMQ worker. */
+export function isServerlessQueue(): boolean {
+  return process.env.QUEUE_MODE === "serverless";
+}
+
+/** The part of BullMQ's Queue the app uses; both queue modes provide it. */
+export interface DmQueue {
+  add(
+    name: string,
+    data: DmQueueJob,
+    opts?: { jobId?: string; delay?: number }
+  ): Promise<unknown>;
+  getJobCounts(...types: string[]): Promise<Record<string, number>>;
+}
+
+const serverlessQueue: DmQueue = {
+  async add(name, data, opts) {
+    const { addJob } = await import("@/lib/queue/serverless-queue");
+    return addJob(name, data, opts);
+  },
+  async getJobCounts() {
+    const { getQueuedJobCounts } = await import("@/lib/queue/serverless-queue");
+    return getQueuedJobCounts();
+  },
+};
+
 let dmQueue: Queue<DmQueueJob> | null = null;
 
-export function getDMQueue(): Queue<DmQueueJob> {
+export function getDMQueue(): DmQueue {
+  if (isServerlessQueue()) return serverlessQueue;
+  return getBullQueue();
+}
+
+function getBullQueue(): Queue<DmQueueJob> {
   if (!dmQueue) {
     dmQueue = new Queue<DmQueueJob>("dm-processing", {
       connection: getRedisConnection(),
