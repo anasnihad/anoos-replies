@@ -445,3 +445,29 @@ model PostbackDelivery {
   id String @id
   createdAt DateTime @default(now())
 }
+
+// Serverless job queue (QUEUE_MODE=serverless). Replaces the BullMQ worker when
+// the app runs without an always-on process: jobs are claimed and run by the
+// web app itself, right after a webhook arrives and on a short periodic tick.
+model QueuedJob {
+  id           String    @id @default(cuid())
+  name         String
+  jobKey       String?   @unique
+  data         Json
+  runAt        DateTime  @default(now())
+  status       String    @default("PENDING")
+  attemptsMade Int       @default(0)
+  maxAttempts  Int       @default(3)
+  lastError    String?
+  lockedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, runAt])
+}
+
+// Last run of each periodic task driven by the serverless tick.
+model CronState {
+  key       String   @id
+  lastRunAt DateTime
+}
