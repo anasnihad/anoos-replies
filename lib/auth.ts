@@ -25,10 +25,22 @@ export const authConfig = {
   providers: [
     smtpServer
       ? Nodemailer({ server: smtpServer, from: emailFrom })
-      : Resend({
-          apiKey: process.env.RESEND_API_KEY ?? "missing-resend-api-key",
-          from: emailFrom,
-        }),
+      : process.env.RESEND_API_KEY
+        ? Resend({ apiKey: process.env.RESEND_API_KEY, from: emailFrom })
+        : // No mail service yet: the sign-in link is written to the server
+          // log instead of an inbox. Only the deployment's owner can read
+          // those logs, and ALLOWED_EMAILS still decides who may ask for one.
+          {
+            id: "resend",
+            type: "email" as const,
+            name: "Email",
+            from: emailFrom,
+            maxAge: 60 * 60,
+            options: {},
+            async sendVerificationRequest({ identifier, url }: { identifier: string; url: string }) {
+              console.log(`[anoos-login] sign-in link for ${identifier}: ${url}`);
+            },
+          },
   ],
   callbacks: {
     // Runs before the magic link is sent, so a blocked address never receives
