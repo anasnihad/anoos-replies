@@ -25,6 +25,11 @@ export function applyDerivedSecrets(): void {
   }
 
   process.env.WEBHOOK_VERIFY_TOKEN ||= "anoos-replies-webhook";
+
+  // AUTH_URL is the address the app answers on, and Auth.js already prefers it
+  // to NEXTAUTH_URL. Mirroring it here moves every link the app builds (sign-in,
+  // Instagram callback, tracked links) to the same address with one variable.
+  if (process.env.AUTH_URL) process.env.NEXTAUTH_URL = process.env.AUTH_URL;
 }
 
 applyDerivedSecrets();
