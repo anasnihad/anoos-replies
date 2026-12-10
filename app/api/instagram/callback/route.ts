@@ -16,6 +16,11 @@ import {
   verifyOAuthState,
 } from "@/lib/meta/oauth";
 import { canManageWorkspace } from "@/lib/workspace-access";
+import {
+  createSessionFromMetaCode,
+  META_SIGN_IN_STATE,
+  sessionCookieName,
+} from "@/lib/meta/sign-in";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -29,6 +34,31 @@ export async function GET(request: NextRequest) {
 
   if (!code || !state) {
     return NextResponse.redirect(`${baseUrl}/settings?instagram=invalid`);
+  }
+
+  // "Sign in with Instagram" comes back through this same registered callback.
+  if (state.workspaceId === META_SIGN_IN_STATE) {
+    try {
+      const created = await createSessionFromMetaCode(
+        code,
+        `${baseUrl}/api/instagram/callback`
+      );
+      if (!created) {
+        return NextResponse.redirect(`${baseUrl}/login?meta=not_connected`);
+      }
+      const response = NextResponse.redirect(`${baseUrl}/dashboard`);
+      response.cookies.set(sessionCookieName(baseUrl), created.sessionToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: baseUrl.startsWith("https://"),
+        path: "/",
+        expires: created.expires,
+      });
+      return response;
+    } catch (err) {
+      console.error("[Instagram Sign-in] Error:", err);
+      return NextResponse.redirect(`${baseUrl}/login?meta=failed`);
+    }
   }
 
   const session = await auth();
