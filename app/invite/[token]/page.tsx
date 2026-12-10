@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/lib/i18n/server";
+import { BRAND_NAME } from "@/lib/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import InvitationAcceptCard from "@/components/invitation-accept-card";
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function InvitePage({ params }: InvitePageProps) {
-  const { t, label } = await getI18n();
+  const { t, label, locale } = await getI18n();
   const { token } = await params;
   const [session, invitation] = await Promise.all([
     auth(),
@@ -41,7 +42,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center px-5 py-12">
         <Link href="/" className="mb-8 text-sm font-bold text-cyan-100">
-          OpenReply
+          {BRAND_NAME[locale]}
         </Link>
         <section className="border border-white/10 bg-white/[0.035] p-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-cyan-100">
