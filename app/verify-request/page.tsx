@@ -1,5 +1,6 @@
 import { getI18n } from "@/lib/i18n/server";
 import Link from "next/link";
+import { BRAND_NAME } from "@/lib/i18n";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -10,13 +11,13 @@ export async function generateMetadata() {
 }
 
 export default async function VerifyRequestPage() {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   return (
     <div className="min-h-screen flex items-center justify-center px-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-foreground">
-            OpenReply
+            {BRAND_NAME[locale]}
           </h1>
         </div>
 
