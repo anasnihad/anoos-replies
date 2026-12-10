@@ -474,5 +474,9 @@
   "Automation": "الأتمتة",
   "Free forever": "مجاني بالكامل",
   "All features unlocked": "كل الميزات مفتوحة — بدون اشتراك",
-  "Messages": "الرسائل"
+  "Messages": "الرسائل",
+  "Continue with Instagram": "الدخول عبر إنستغرام",
+  "or": "أو",
+  "That Instagram account is not connected to this app yet.": "حساب إنستغرام هذا غير مربوط بالتطبيق بعد.",
+  "Instagram sign-in did not work. Try again, or use email.": "لم ينجح الدخول عبر إنستغرام. حاول مرة أخرى أو استخدم البريد."
 }
