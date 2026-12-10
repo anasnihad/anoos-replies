@@ -28,6 +28,7 @@ export default async function LoginPage({
     checkEmail?: string;
     callbackUrl?: string;
     template?: string;
+    meta?: string;
   }>;
 }) {
   const { t, locale } = await getI18n();
@@ -66,6 +67,12 @@ export default async function LoginPage({
     ? `/campaigns/new?template=${selectedTemplate.slug}`
     : null;
   const callbackUrl = params.callbackUrl ?? templateCallbackUrl ?? "/dashboard";
+  const metaNotice =
+    params.meta === "not_connected"
+      ? t("That Instagram account is not connected to this app yet.")
+      : params.meta === "failed" || params.meta === "unavailable"
+        ? t("Instagram sign-in did not work. Try again, or use email.")
+        : null;
 
   async function sendMagicLink(formData: FormData) {
     "use server";
@@ -106,6 +113,16 @@ export default async function LoginPage({
                 <span className="caption-4 muted">{t("Template selected")}</span>
                 <p className="body-4">{selectedTemplate.title}</p>
               </div>
+            )}
+
+            {!checkEmail && (
+              <>
+                <a href="/api/instagram/login" className="btn btn-primary button-md" style={{ width: "100%" }}>
+                  {t("Continue with Instagram")}
+                </a>
+                {metaNotice && <p className="body-6 muted">{metaNotice}</p>}
+                <p className="caption-4 muted" style={{ textAlign: "center" }}>{t("or")}</p>
+              </>
             )}
 
             {!checkEmail && (
