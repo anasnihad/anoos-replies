@@ -490,5 +490,22 @@
   "New password": "كلمة السر الجديدة",
   "Confirm password": "تأكيد كلمة السر",
   "Create password and sign in": "إنشاء كلمة السر والدخول",
-  "Sign in": "دخول"
+  "Sign in": "دخول",
+  "This account is not registered. Ask the owner for an invitation, then create your account.": "هذا الحساب غير مسجل. اطلب دعوة من صاحب الموقع ثم أنشئ حسابك.",
+  "Sign-in did not work. Try again.": "لم ينجح الدخول. حاول مرة أخرى.",
+  "Sign in to your account.": "سجّل الدخول إلى حسابك.",
+  "Your account is ready. Sign in.": "حسابك جاهز. سجّل الدخول.",
+  "Continue with Google": "الدخول بحساب Google",
+  "No account yet?": "ما عندك حساب؟",
+  "Create an account": "إنشاء حساب",
+  "Forgot your password? Get a sign-in link by email": "نسيت كلمة السر؟ استلم رابط دخول على الإيميل",
+  "Create your account": "إنشاء حسابك",
+  "Only people the owner invited can create an account.": "إنشاء الحساب متاح فقط لمن دعاه صاحب الموقع.",
+  "Already have an account?": "عندك حساب؟",
+  "This email is not invited. Ask the owner for an invitation.": "هذا الإيميل غير مدعو. اطلب دعوة من صاحب الموقع.",
+  "This email already has an account. Sign in instead.": "هذا الإيميل له حساب بالفعل. سجّل الدخول.",
+  "Create account": "إنشاء الحساب",
+  "Sign up with Google": "إنشاء حساب بواسطة Google",
+  "Create an account to accept": "أنشئ حساباً لقبول الدعوة",
+  "I already have an account": "عندي حساب بالفعل"
 }
