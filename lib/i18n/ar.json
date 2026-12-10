@@ -478,5 +478,17 @@
   "Continue with Instagram": "الدخول عبر إنستغرام",
   "or": "أو",
   "That Instagram account is not connected to this app yet.": "حساب إنستغرام هذا غير مربوط بالتطبيق بعد.",
-  "Instagram sign-in did not work. Try again, or use email.": "لم ينجح الدخول عبر إنستغرام. حاول مرة أخرى أو استخدم البريد."
+  "Instagram sign-in did not work. Try again, or use email.": "لم ينجح الدخول عبر إنستغرام. حاول مرة أخرى أو استخدم البريد.",
+  "Wrong email or password.": "البريد أو كلمة السر غير صحيحة.",
+  "The password must be at least {n} characters.": "كلمة السر يجب أن تكون {n} أحرف على الأقل.",
+  "The two passwords do not match.": "كلمتا السر غير متطابقتين.",
+  "This email cannot set a password here.": "لا يمكن لهذا البريد إنشاء كلمة سر هنا.",
+  "Create your password once, then sign in with your email and password on any device.": "أنشئ كلمة السر مرة واحدة، ثم ادخل ببريدك وكلمة السر من أي جهاز.",
+  "Sign in with your email and password.": "ادخل ببريدك الإلكتروني وكلمة السر.",
+  "Email": "البريد الإلكتروني",
+  "Password": "كلمة السر",
+  "New password": "كلمة السر الجديدة",
+  "Confirm password": "تأكيد كلمة السر",
+  "Create password and sign in": "إنشاء كلمة السر والدخول",
+  "Sign in": "دخول"
 }
