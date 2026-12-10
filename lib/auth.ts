@@ -2,10 +2,11 @@ import "@/lib/derived-secrets";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
 import Resend from "next-auth/providers/resend";
+import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
-import { isEmailAllowedToSignIn } from "@/lib/env";
+import { mayEnter } from "@/lib/access";
 
 type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 
@@ -20,6 +21,12 @@ const smtpServer = process.env.EMAIL_SERVER;
  * so it is derived here rather than hardcoded at the call site.
  */
 export const EMAIL_PROVIDER_ID = smtpServer ? "nodemailer" : "resend";
+
+const googleId = process.env.AUTH_GOOGLE_ID;
+const googleSecret = process.env.AUTH_GOOGLE_SECRET;
+
+/** The Google button shows only once a Google OAuth client is configured. */
+export const GOOGLE_ENABLED = Boolean(googleId && googleSecret);
 
 export const authConfig = {
   adapter: PrismaAdapter(prisma as unknown as AdapterPrismaClient),
@@ -42,12 +49,28 @@ export const authConfig = {
               console.log(`[anoos-login] sign-in link for ${identifier}: ${url}`);
             },
           },
+    ...(GOOGLE_ENABLED
+      ? [
+          Google({
+            clientId: googleId,
+            clientSecret: googleSecret,
+            // Google has verified the address, so it may join the account
+            // that the same address already made with a password.
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
   ],
   callbacks: {
     // Runs before the magic link is sent, so a blocked address never receives
     // one, and again when the link is verified.
-    async signIn({ user }) {
-      return isEmailAllowedToSignIn(user?.email);
+    // With Google it runs before the account is created, so an address the
+    // owner did not choose never gets one.
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google" && profile?.email_verified === false) {
+        return false;
+      }
+      return mayEnter(user?.email ?? profile?.email);
     },
     async session({ session, user }) {
       if (session.user) {
@@ -65,6 +88,7 @@ export const authConfig = {
   },
   pages: {
     signIn: "/login",
+    error: "/login",
     verifyRequest: "/verify-request",
   },
   session: {

@@ -1,7 +1,7 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { prisma } from "@/lib/db/client";
-import { isEmailAllowedToSignIn } from "@/lib/env";
+import { mayEnter, maySignUp } from "@/lib/access";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
 
 const scrypt = promisify(scryptCb) as (
@@ -48,60 +48,39 @@ export async function checkPasswordSignIn(
   password: string
 ): Promise<string | null> {
   const address = normalizeEmail(email);
-  if (!address || !password || !isEmailAllowedToSignIn(address)) return null;
+  if (!address || !password) return null;
   const user = await prisma.user.findFirst({
     where: { email: { equals: address, mode: "insensitive" } },
     select: { id: true, passwordHash: true },
   });
   if (!user?.passwordHash) return null;
-  return (await verifyPassword(password, user.passwordHash)) ? user.id : null;
+  if (!(await verifyPassword(password, user.passwordHash))) return null;
+  return (await mayEnter(address)) ? user.id : null;
 }
+
+export type SignUpResult =
+  | { ok: true; userId: string }
+  | { ok: false; reason: "short" | "not_allowed" | "exists" };
 
 /**
- * Whether an allowed address may still choose its first password. Only an
- * address on ALLOWED_EMAILS qualifies, and only until a password exists, so
- * this cannot open sign-up to anyone else or replace a password once set.
+ * Creates an account with a password. Only an address the owner chose may do
+ * this (see maySignUp), and an address that already has a password must sign
+ * in instead, so sign-up can never replace someone's password.
  */
-export async function canSetFirstPassword(email: string): Promise<boolean> {
-  const address = normalizeEmail(email);
-  if (!address) return false;
-  const allowed = (process.env.ALLOWED_EMAILS ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-  if (!allowed.includes(address)) return false;
-  const user = await prisma.user.findFirst({
-    where: { email: { equals: address, mode: "insensitive" } },
-    select: { passwordHash: true },
-  });
-  return !user?.passwordHash;
-}
-
-/** Whether any allowed address still has no password, to show the setup form. */
-export async function firstPasswordPending(): Promise<boolean> {
-  const allowed = (process.env.ALLOWED_EMAILS ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-  for (const address of allowed) {
-    if (await canSetFirstPassword(address)) return true;
-  }
-  return false;
-}
-
-/** Sets the first password for an allowed address and returns its user id. */
-export async function setFirstPassword(
+export async function signUpWithPassword(
   email: string,
-  password: string
-): Promise<string | null> {
+  password: string,
+  inviteToken?: string | null
+): Promise<SignUpResult> {
   const address = normalizeEmail(email);
-  if (password.length < MIN_PASSWORD_LENGTH) return null;
-  if (!(await canSetFirstPassword(address))) return null;
-  const passwordHash = await hashPassword(password);
+  if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, reason: "short" };
+  if (!(await maySignUp(address, inviteToken))) return { ok: false, reason: "not_allowed" };
   const existing = await prisma.user.findFirst({
     where: { email: { equals: address, mode: "insensitive" } },
-    select: { id: true },
+    select: { id: true, passwordHash: true },
   });
+  if (existing?.passwordHash) return { ok: false, reason: "exists" };
+  const passwordHash = await hashPassword(password);
   const user = existing
     ? await prisma.user.update({
         where: { id: existing.id },
@@ -113,7 +92,7 @@ export async function setFirstPassword(
         select: { id: true },
       });
   await ensureWorkspaceForUser(user.id, address);
-  return user.id;
+  return { ok: true, userId: user.id };
 }
 
 /** Replaces the password of a signed-in user. */
