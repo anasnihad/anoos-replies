@@ -1,4 +1,4 @@
-import { EMAIL_PROVIDER_ID, signIn } from "@/lib/auth";
+import { EMAIL_PROVIDER_ID, GOOGLE_ENABLED, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { BRAND_NAME } from "@/lib/i18n";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
@@ -8,17 +8,9 @@ import { LogoMark } from "@/components/site/logo";
 import { siteClass } from "@/components/site/shell";
 import Link from "next/link";
 import { ArrowUpRightIcon, CaretLeftIcon } from "@/components/site/icons";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getBaseUrl } from "@/lib/env";
-import {
-  checkPasswordSignIn,
-  createSessionForUser,
-  firstPasswordPending,
-  MIN_PASSWORD_LENGTH,
-  setFirstPassword,
-} from "@/lib/password-auth";
-import { sessionCookieName } from "@/lib/meta/sign-in";
+import { checkPasswordSignIn } from "@/lib/password-auth";
+import { safeCallbackPath, startSession } from "@/lib/session-cookie";
 import "../site.css";
 
 const GITHUB_URL = "https://github.com/diwenne/openreply";
@@ -39,8 +31,9 @@ export default async function LoginPage({
     checkEmail?: string;
     callbackUrl?: string;
     template?: string;
-    meta?: string;
     pw?: string;
+    error?: string;
+    created?: string;
   }>;
 }) {
   const { t, locale } = await getI18n();
@@ -78,40 +71,19 @@ export default async function LoginPage({
   const templateCallbackUrl = selectedTemplate
     ? `/campaigns/new?template=${selectedTemplate.slug}`
     : null;
-  const callbackUrl = params.callbackUrl ?? templateCallbackUrl ?? "/dashboard";
-  const metaNotice =
-    params.meta === "not_connected"
-      ? t("That Instagram account is not connected to this app yet.")
-      : params.meta === "failed" || params.meta === "unavailable"
-        ? t("Instagram sign-in did not work. Try again, or use email.")
-        : null;
-
-  const settingUp = await firstPasswordPending();
+  const safeCallback = safeCallbackPath(params.callbackUrl ?? templateCallbackUrl);
   const emailEnabled = Boolean(process.env.RESEND_API_KEY || process.env.EMAIL_SERVER);
-  const pwNotice =
+  const signupHref =
+    safeCallback === "/dashboard" ? "/signup" : `/signup?callbackUrl=${encodeURIComponent(safeCallback)}`;
+
+  const notice =
     params.pw === "wrong"
       ? t("Wrong email or password.")
-      : params.pw === "short"
-        ? t("The password must be at least {n} characters.", { n: String(MIN_PASSWORD_LENGTH) })
-        : params.pw === "mismatch"
-          ? t("The two passwords do not match.")
-          : params.pw === "setup"
-            ? t("This email cannot set a password here.")
-            : null;
-  const safeCallback = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard";
-
-  async function startSession(userId: string) {
-    "use server";
-    const created = await createSessionForUser(userId);
-    const base = getBaseUrl();
-    (await cookies()).set(sessionCookieName(base), created.sessionToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: base.startsWith("https://"),
-      path: "/",
-      expires: created.expires,
-    });
-  }
+      : params.error === "AccessDenied"
+        ? t("This account is not registered. Ask the owner for an invitation, then create your account.")
+        : params.error
+          ? t("Sign-in did not work. Try again.")
+          : null;
 
   async function signInWithPassword(formData: FormData) {
     "use server";
@@ -121,28 +93,22 @@ export default async function LoginPage({
     );
     if (!userId) {
       await new Promise((resolve) => setTimeout(resolve, 800));
-      redirect("/login?pw=wrong");
+      redirect(`/login?pw=wrong&callbackUrl=${encodeURIComponent(safeCallback)}`);
     }
     await startSession(userId);
     redirect(safeCallback);
   }
 
-  async function createPassword(formData: FormData) {
+  async function signInWithGoogle() {
     "use server";
-    const password = String(formData.get("password") ?? "");
-    if (password.length < MIN_PASSWORD_LENGTH) redirect("/login?pw=short");
-    if (password !== String(formData.get("confirm") ?? "")) redirect("/login?pw=mismatch");
-    const userId = await setFirstPassword(String(formData.get("email") ?? ""), password);
-    if (!userId) redirect("/login?pw=setup");
-    await startSession(userId);
-    redirect("/dashboard");
+    await signIn("google", { redirectTo: safeCallback });
   }
 
   async function sendMagicLink(formData: FormData) {
     "use server";
     await signIn(EMAIL_PROVIDER_ID, {
       email: String(formData.get("email") ?? ""),
-      redirectTo: callbackUrl,
+      redirectTo: safeCallback,
     });
   }
 
@@ -168,63 +134,64 @@ export default async function LoginPage({
                   ? t("We sent you a secure sign-in link. Open it on this device to continue.")
                   : selectedTemplate
                     ? t("Sign in to use the {name} template.", { name: selectedTemplate.title })
-                    : settingUp
-                      ? t("Create your password once, then sign in with your email and password on any device.")
-                      : t("Sign in with your email and password.")}
+                    : t("Sign in to your account.")}
               </p>
             </div>
 
-            {selectedTemplate && !checkEmail && (
-              <div className="notice body-6">
-                <span className="caption-4 muted">{t("Template selected")}</span>
-                <p className="body-4">{selectedTemplate.title}</p>
-              </div>
+            {params.created === "1" && !checkEmail && (
+              <p className="notice body-6">{t("Your account is ready. Sign in.")}</p>
+            )}
+            {!checkEmail && notice && <p className="notice body-6">{notice}</p>}
+
+            {!checkEmail && GOOGLE_ENABLED && (
+              <form action={signInWithGoogle}>
+                <button type="submit" className="btn button-md" style={{ width: "100%" }}>
+                  {t("Continue with Google")}
+                </button>
+                <p className="caption-4 muted" style={{ textAlign: "center" }}>{t("or")}</p>
+              </form>
             )}
 
-            {!checkEmail && pwNotice && <p className="notice body-6">{pwNotice}</p>}
-
             {!checkEmail && (
-              <form action={settingUp ? createPassword : signInWithPassword}>
+              <form action={signInWithPassword}>
                 <div className="field">
                   <label htmlFor="pw-email">{t("Email")}</label>
                   <input id="pw-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="you@company.com" className="input" dir="ltr" />
                 </div>
                 <div className="field">
-                  <label htmlFor="pw-password">{settingUp ? t("New password") : t("Password")}</label>
-                  <input id="pw-password" name="password" type="password" required minLength={settingUp ? MIN_PASSWORD_LENGTH : undefined} autoComplete={settingUp ? "new-password" : "current-password"} className="input" dir="ltr" />
+                  <label htmlFor="pw-password">{t("Password")}</label>
+                  <input id="pw-password" name="password" type="password" required autoComplete="current-password" className="input" dir="ltr" />
                 </div>
-                {settingUp && (
-                  <div className="field">
-                    <label htmlFor="pw-confirm">{t("Confirm password")}</label>
-                    <input id="pw-confirm" name="confirm" type="password" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" className="input" dir="ltr" />
-                  </div>
-                )}
                 <button type="submit" className="btn btn-primary button-md">
-                  {settingUp ? t("Create password and sign in") : t("Sign in")}
-                </button>
-              </form>
-            )}
-
-            {!checkEmail && emailEnabled && (
-              <form action={sendMagicLink}>
-                <p className="caption-4 muted" style={{ textAlign: "center" }}>{t("or")}</p>
-                <div className="field">
-                  <label htmlFor="email">{t("Work email")}</label>
-                  <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" className="input" dir="ltr" />
-                </div>
-                <button type="submit" className="btn button-md">
-                  {t("Email me a magic link")}
+                  {t("Sign in")}
                 </button>
               </form>
             )}
 
             {!checkEmail && (
-              <>
-                {metaNotice && <p className="body-6 muted">{metaNotice}</p>}
-                <a href="/api/instagram/login" className="caption-4 muted" style={{ textAlign: "center", display: "block" }}>
-                  {t("Continue with Instagram")}
-                </a>
-              </>
+              <p className="body-6" style={{ textAlign: "center" }}>
+                {t("No account yet?")}{" "}
+                <Link href={signupHref} style={{ textDecoration: "underline" }}>
+                  {t("Create an account")}
+                </Link>
+              </p>
+            )}
+
+            {!checkEmail && emailEnabled && (
+              <details>
+                <summary className="caption-4 muted" style={{ textAlign: "center", cursor: "pointer" }}>
+                  {t("Forgot your password? Get a sign-in link by email")}
+                </summary>
+                <form action={sendMagicLink}>
+                  <div className="field">
+                    <label htmlFor="email">{t("Email")}</label>
+                    <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" className="input" dir="ltr" />
+                  </div>
+                  <button type="submit" className="btn button-md">
+                    {t("Email me a magic link")}
+                  </button>
+                </form>
+              </details>
             )}
           </div>
         </div>
