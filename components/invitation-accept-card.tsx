@@ -36,13 +36,22 @@ export default function InvitationAcceptCard({
   }
 
   if (!isSignedIn) {
+    const invitePath = `/invite/${token}`;
     return (
-      <a
-        href="/login"
-        className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-hover"
-      >
-        {t("Sign in to accept")}
-      </a>
+      <div className="flex flex-wrap gap-3">
+        <a
+          href={`/signup?invite=${encodeURIComponent(token)}`}
+          className="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-hover"
+        >
+          {t("Create an account to accept")}
+        </a>
+        <a
+          href={`/login?callbackUrl=${encodeURIComponent(invitePath)}`}
+          className="inline-flex items-center justify-center rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/5"
+        >
+          {t("I already have an account")}
+        </a>
+      </div>
     );
   }
 
