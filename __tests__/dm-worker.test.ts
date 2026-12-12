@@ -120,6 +120,11 @@ vi.mock("@/lib/billing/usage", () => ({
   releaseWorkspaceDMReservation: mockReleaseWorkspaceDMReservation,
 }));
 
+// Plan rules are tested on their own; here every campaign keeps its follow gate.
+vi.mock("@/lib/billing/plan", () => ({
+  applyPlanRules: async <T,>(automations: T[]) => automations,
+}));
+
 vi.mock("@/lib/ops/worker-health", () => ({
   recordWorkerAlert: vi.fn(),
 }));

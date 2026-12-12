@@ -16,9 +16,9 @@ describe("interface translations", () => {
     expect(createI18n("ar").t("Campaigns")).toBe("الحملات");
   });
 
-  it("uses the Anoos brand name in both languages", () => {
-    expect(createI18n("en").t("Powered by OpenReply")).toBe("Powered by Anoos Replies");
-    expect(createI18n("ar").t("Powered by OpenReply")).toBe("يعمل بواسطة انوس للردود");
+  it("uses the ANOOS SH R brand name in both languages", () => {
+    expect(createI18n("en").t("Powered by OpenReply")).toBe("Powered by ANOOS SH R");
+    expect(createI18n("ar").t("Powered by OpenReply")).toBe("يعمل بواسطة ANOOS SH R");
   });
 
   it("sets right-to-left direction for Arabic only", () => {

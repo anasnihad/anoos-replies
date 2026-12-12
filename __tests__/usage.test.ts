@@ -26,6 +26,13 @@ vi.mock("@/lib/db/client", () => ({
   prisma: mockPrisma,
 }));
 
+// The plan decides the limit; these tests check the counting, so they give
+// every workspace the founder's (unlimited) allowance and a monthly period.
+vi.mock("@/lib/billing/plan", () => ({
+  weekStart: (date = new Date()) => new Date(date.getFullYear(), date.getMonth(), 1),
+  planOfWorkspace: async () => ({ weeklyLimit: 2_000_000_000 }),
+}));
+
 import {
   releaseWorkspaceDMReservation,
   reserveWorkspaceDMSend,
