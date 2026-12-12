@@ -8,6 +8,7 @@ import BottomNav from "@/components/bottom-nav";
 interface DashboardShellProps {
   children: React.ReactNode;
   workspaceName: string;
+  plan: "FREE" | "PRO" | "OWNER";
   instagramUsername: string | null;
   instagramAccountCount: number;
 }
@@ -15,6 +16,7 @@ interface DashboardShellProps {
 export default function DashboardShell({
   children,
   workspaceName,
+  plan,
   instagramUsername,
   instagramAccountCount,
 }: DashboardShellProps) {
@@ -28,6 +30,7 @@ export default function DashboardShell({
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         workspaceName={workspaceName}
+        plan={plan}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

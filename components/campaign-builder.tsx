@@ -15,6 +15,8 @@
 import { useI18n } from "@/lib/i18n/provider";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePlan } from "@/lib/billing/use-plan";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import PostPicker from "@/components/post-picker";
 import CampaignPreview, { type PreviewTab } from "@/components/campaign-preview";
@@ -178,6 +180,12 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   const [secondaryDestinationUrl, setSecondaryDestinationUrl] = useState("");
   const [secondaryButtonLabel, setSecondaryButtonLabel] = useState("Open link");
   const [requireFollow, setRequireFollow] = useState(true);
+  // The follow gate is a Pro feature: on the free plan it stays off.
+  const planInfo = usePlan();
+  const followGateLocked = planInfo ? !planInfo.followGate : false;
+  useEffect(() => {
+    if (followGateLocked && requireFollow) setRequireFollow(false);
+  }, [followGateLocked, requireFollow]);
   const [followPromptMessage, setFollowPromptMessage] = useState(
     "قبل ما أبعتلك الرابط لازم تكون متابع الحساب 🌿 تابع الحساب وبعدين اضغط الزر تحت وببعتلك ياه فورا",
   );
@@ -500,7 +508,9 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
         setError(
           firstField
             ? `${firstField}: ${fieldErrors[firstField][0]}`
-            : data.error ?? t("Failed to save campaign")
+            : data.code === "PRO_REQUIRED"
+              ? t("The follow gate is part of Pro. Upgrade to turn it on.")
+              : data.error ?? t("Failed to save campaign")
         );
         if (typeof window !== "undefined")
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -850,11 +860,28 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
               <span className="text-sm text-foreground">
                 {t("a follow requirement first")}
               </span>
-              <Toggle
-                on={requireFollow}
-                onToggle={() => setRequireFollow(!requireFollow)}
-              />
+              {followGateLocked ? (
+                <Link
+                  href="/billing"
+                  className="chip shrink-0 px-3 py-1 text-xs font-medium text-foreground"
+                >
+                  {t("Pro feature")}
+                </Link>
+              ) : (
+                <Toggle
+                  on={requireFollow}
+                  onToggle={() => setRequireFollow(!requireFollow)}
+                />
+              )}
             </div>
+            {followGateLocked && (
+              <p className="mt-2 text-xs text-muted">
+                {t("On the free plan the link is sent without asking for a follow.")}{" "}
+                <Link href="/billing" className="text-accent-soft hover:underline">
+                  {t("Upgrade to Pro")}
+                </Link>
+              </p>
+            )}
             {requireFollow && (
               <div className="mt-3 space-y-2">
                 <textarea
