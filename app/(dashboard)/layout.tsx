@@ -5,6 +5,7 @@ import DashboardShell from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
+import { planOfWorkspaceId } from "@/lib/billing/plan";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -27,6 +28,7 @@ export default async function DashboardLayout({
     session.user.id,
     session.user.email
   );
+  const plan = (await planOfWorkspaceId(workspace.id))?.plan ?? "FREE";
   const accounts = await prisma.instagramAccount.findMany({
     where: { workspaceId: workspace.id },
     orderBy: { connectedAt: "desc" },
@@ -37,6 +39,7 @@ export default async function DashboardLayout({
     <I18nProvider locale={locale}>
       <DashboardShell
         workspaceName={workspace.name}
+        plan={plan}
         instagramUsername={accounts[0]?.username ?? null}
         instagramAccountCount={accounts.length}
       >
