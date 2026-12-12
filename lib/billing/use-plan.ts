@@ -9,7 +9,6 @@ export interface PlanInfo {
   followGate: boolean;
   proUntil: string | null;
   proPeriod: string | null;
-  prices: { monthly: number; yearly: number };
 }
 
 /** The signed-in workspace's plan, or null while it loads. */

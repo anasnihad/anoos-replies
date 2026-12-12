@@ -39,11 +39,21 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
   return Boolean(address) && ownerEmails().includes(address);
 }
 
+/**
+ * Plans are switched off: every account gets every feature with no weekly
+ * limit, and the site shows no prices. Set PLANS_ENABLED=1 to turn the
+ * Free/Pro split back on.
+ */
+export function plansEnabled(): boolean {
+  return process.env.PLANS_ENABLED === "1";
+}
+
 export function planFor(
   ownerEmail: string | null | undefined,
   proUntil: Date | null | undefined,
   now = new Date()
 ): PlanId {
+  if (!plansEnabled()) return "OWNER";
   if (isOwnerEmail(ownerEmail)) return "OWNER";
   if (proUntil && proUntil > now) return "PRO";
   return "FREE";
