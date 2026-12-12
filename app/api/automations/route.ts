@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentWorkspaceId } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
+import { planOfWorkspaceId } from "@/lib/billing/plan";
+
+const FOLLOW_GATE_PRO_ERROR = "The follow gate is part of Pro. Upgrade to turn it on.";
 import {
   calculateCtr,
   CLICK_ROW_SELECT,
@@ -317,6 +320,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // The follow gate is a Pro feature; the free plan sends the link directly.
+  if (parsed.data.requireFollow) {
+    const plan = await planOfWorkspaceId(workspaceId);
+    if (!plan?.followGate) {
+      return NextResponse.json(
+        { success: false, error: FOLLOW_GATE_PRO_ERROR, code: "PRO_REQUIRED" },
+        { status: 402 }
+      );
+    }
+  }
+
   const requestedInstagramAccountId =
     parsed.data.instagramAccountId && parsed.data.instagramAccountId !== "all"
       ? parsed.data.instagramAccountId
@@ -472,6 +486,17 @@ export async function PATCH(request: NextRequest) {
       },
       { status: 400 }
     );
+  }
+
+  // The follow gate is a Pro feature; the free plan sends the link directly.
+  if (parsed.data.requireFollow) {
+    const plan = await planOfWorkspaceId(workspaceId);
+    if (!plan?.followGate) {
+      return NextResponse.json(
+        { success: false, error: FOLLOW_GATE_PRO_ERROR, code: "PRO_REQUIRED" },
+        { status: 402 }
+      );
+    }
   }
 
   const existing = await prisma.automation.findFirst({
