@@ -119,7 +119,8 @@ export default async function LoginPage({
         <div className="auth-card">
           <div>
             <div className="auth-head">
-              <h1 className={checkEmail ? "heading-5" : "wordmark"} style={checkEmail ? undefined : { fontSize: 32, lineHeight: "40px" }}>
+              {!checkEmail && <p className="auth-chip caption-4">{t("Instagram auto-replies")}</p>}
+              <h1 className={checkEmail ? "heading-5" : "wordmark"} dir={checkEmail ? undefined : "ltr"} style={checkEmail ? undefined : { fontSize: 30, lineHeight: "40px" }}>
                 {checkEmail ? (
                   t("Check your email")
                 ) : (
