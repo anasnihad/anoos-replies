@@ -80,7 +80,7 @@ export default async function LoginPage({
     params.pw === "wrong"
       ? t("Wrong email or password.")
       : params.error === "AccessDenied"
-        ? t("Sign-in was refused. Check the email and try again.")
+        ? t("Only Gmail or iCloud emails can sign in.")
         : params.error
           ? t("Sign-in did not work. Try again.")
           : null;
@@ -157,7 +157,7 @@ export default async function LoginPage({
               <form action={signInWithPassword}>
                 <div className="field">
                   <label htmlFor="pw-email">{t("Email")}</label>
-                  <input id="pw-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="you@company.com" className="input" dir="ltr" />
+                  <input id="pw-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="name@gmail.com" className="input" dir="ltr" />
                 </div>
                 <div className="field">
                   <label htmlFor="pw-password">{t("Password")}</label>
@@ -186,7 +186,7 @@ export default async function LoginPage({
                 <form action={sendMagicLink}>
                   <div className="field">
                     <label htmlFor="email">{t("Email")}</label>
-                    <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" className="input" dir="ltr" />
+                    <input id="email" name="email" type="email" required autoComplete="email" placeholder="name@gmail.com" className="input" dir="ltr" />
                   </div>
                   <button type="submit" className="btn button-md">
                     {t("Email me a magic link")}
