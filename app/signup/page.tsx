@@ -55,7 +55,7 @@ export default async function SignupPage({
       : params.error === "mismatch"
         ? t("The two passwords do not match.")
         : params.error === "not_allowed"
-          ? t("Enter a valid email address.")
+          ? t("Use a Gmail or iCloud email.")
           : params.error === "exists"
             ? t("This email already has an account. Sign in instead.")
             : null;
@@ -100,7 +100,7 @@ export default async function SignupPage({
                 <span>{BRAND_NAME[locale]}</span>
               </h1>
               <p className="heading-6" style={{ fontWeight: 300, marginTop: 12 }}>{t("Create your account")}</p>
-              <p className="body-6 muted">{t("Free account. Start replying in a minute.")}</p>
+              <p className="body-6 muted">{t("Sign up with your Gmail or iCloud email.")}</p>
             </div>
 
             {notice && <p className="notice body-6">{notice}</p>}
@@ -124,7 +124,7 @@ export default async function SignupPage({
                   required
                   autoComplete="email"
                   inputMode="email"
-                  placeholder="you@company.com"
+                  placeholder="name@gmail.com"
                   className="input"
                   dir="ltr"
                   defaultValue={invitedEmail ?? undefined}
