@@ -44,7 +44,7 @@ export default function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-border/60 bg-background/95 backdrop-blur"
+      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-8 border-b border-white/[0.06] bg-[#03060d]/60 backdrop-blur-xl"
       // Installed to the home screen the app starts at the very top of the
       // display, so without this the title sits under the clock and battery.
       // The inset is 0 in a browser tab and on desktop.
@@ -63,11 +63,11 @@ export default function TopBar({
             <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
           </svg>
         </button>
-        <h1 className="truncate text-2xl font-black tracking-tight sm:text-2xl">{t(title)}</h1>
+        <h1 className="truncate text-2xl font-light tracking-tight sm:text-[26px]">{t(title)}</h1>
       </div>
 
       {instagramAccountCount > 0 ? (
-        <p className="shrink-0 truncate rounded-full border border-border px-3 py-1 text-sm text-muted" dir="ltr">
+        <p className="chip shrink-0 truncate px-3.5 py-1.5 text-sm text-foreground" dir="ltr">
           {instagramAccountCount > 1
             ? t("{count} accounts", { count: instagramAccountCount })
             : `@${instagramUsername}`}
@@ -75,7 +75,7 @@ export default function TopBar({
       ) : (
         <a
           href="/api/instagram/connect"
-          className="shrink-0 whitespace-nowrap text-sm font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover"
+          className="shrink-0 whitespace-nowrap text-sm font-medium px-4 py-2 rounded bg-accent text-white hover:bg-accent-hover"
         >
           {/* Full label needs more room than a 360px header has to spare. */}
           <span className="sm:hidden">{t("Connect")}</span>

@@ -74,7 +74,7 @@ export default function BottomNav() {
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       aria-label={t("Menu")}
     >
-      <div className="grid grid-cols-4 gap-1 rounded-full border border-border bg-surface/95 p-1.5 shadow-xl shadow-black/50 backdrop-blur">
+      <div className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-[#07101f]/80 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl">
         {tabs.map((tab) => {
           const active = tab.match.some(
             (m) => pathname === m || pathname.startsWith(`${m}/`),
@@ -84,12 +84,18 @@ export default function BottomNav() {
               key={tab.href}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors ${
+              className={`relative flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition-colors ${
                 active
-                  ? "bg-surface-hover text-accent-soft"
+                  ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
                   : "text-muted hover:text-foreground"
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 end-4 h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                />
+              )}
               {tab.svg}
               <span>{t(tab.label)}</span>
             </Link>
