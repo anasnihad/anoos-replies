@@ -20,7 +20,6 @@ const navItems = [
   { label: "Campaigns", href: "/campaigns" },
   { label: "DM Logs", href: "/logs" },
   { label: "Settings", href: "/settings" },
-  { label: "Subscription", href: "/billing" },
   { label: "API & MCP", href: "/integrations" },
   { label: "Diagnostics", href: "/diagnostics" },
 ] as const;
@@ -38,9 +37,8 @@ export default function Sidebar({
   workspaceName,
   plan,
 }: SidebarProps) {
-  // The founder also gets the subscribers page.
-  const items: ReadonlyArray<{ label: (typeof navItems)[number]["label"] | "Subscribers"; href: string }> =
-    plan === "OWNER" ? [...navItems, { label: "Subscribers", href: "/admin" }] : navItems;
+  void plan; // plans are off; kept in the props for when they return
+  const items = navItems;
   const { t, locale } = useI18n();
   const pathname = usePathname();
 
@@ -108,10 +106,7 @@ export default function Sidebar({
         <div className="px-5 py-4 border-t border-white/10">
           <div className="mb-4"><LanguageSwitcher /></div>
           <p className="text-sm text-foreground truncate">{workspaceName}</p>
-          <Link href="/billing" className="mt-1 inline-flex items-center gap-1.5 text-xs text-accent-soft hover:underline">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
-            {plan === "OWNER" ? t("Founder") : plan === "PRO" ? t("Pro") : t("Free")}
-          </Link>
+
         </div>
       </aside>
     </>

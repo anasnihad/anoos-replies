@@ -22,8 +22,6 @@ const pageTitles: Record<string, StaticMessageKey> = {
   "/logs": "Contacts",
   "/settings": "Settings",
   "/diagnostics": "Diagnostics",
-  "/billing": "Subscription",
-  "/admin": "Subscribers",
 };
 
 interface TopBarProps {
