@@ -94,11 +94,12 @@ export default async function SignupPage({
         <div className="auth-card">
           <div>
             <div className="auth-head">
-              <h1 className="wordmark" style={{ fontSize: 32, lineHeight: "40px" }}>
+              <p className="auth-chip caption-4">{t("Instagram auto-replies")}</p>
+              <h1 className="wordmark" dir="ltr" style={{ fontSize: 30, lineHeight: "40px" }}>
                 <LogoMark className="wordmark-mark" />
                 <span>{BRAND_NAME[locale]}</span>
               </h1>
-              <p className="heading-6">{t("Create your account")}</p>
+              <p className="heading-6" style={{ fontWeight: 300, marginTop: 12 }}>{t("Create your account")}</p>
               <p className="body-6 muted">{t("Only people the owner invited can create an account.")}</p>
             </div>
 
