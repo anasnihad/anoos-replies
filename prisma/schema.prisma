@@ -76,6 +76,9 @@ model Workspace {
 
   usagePeriodStart  DateTime @default(now())
   dmsSentThisPeriod Int      @default(0)
+  // Pro plan: active while proUntil is in the future. proPeriod is "monthly" or "yearly".
+  proUntil          DateTime?
+  proPeriod         String?
 
   zernioConnection  ZernioConnection?
   members           WorkspaceMember[]
