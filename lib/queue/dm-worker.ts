@@ -54,6 +54,7 @@ import {
   releaseWorkspaceDMReservation,
   reserveWorkspaceDMSend,
 } from "@/lib/billing/usage";
+import { applyPlanRules } from "@/lib/billing/plan";
 import { recordWorkerAlert } from "@/lib/ops/worker-health";
 import {
   buildTrackedUrl,
@@ -440,6 +441,9 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
   // later (the requeued job runs every campaign again) or another job already
   // holds its slot. Public replies still go out for the remaining campaigns.
   let dmDeferred = false;
+
+  // Free plan: no follow gate, the link goes out directly.
+  await applyPlanRules(automations);
 
   for (const automation of automations) {
     // "Any word" campaigns fire on every comment; otherwise require a keyword hit.
@@ -1093,6 +1097,7 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
       },
     },
   });
+  if (automation) await applyPlanRules([automation]);
 
   if (
     !automation ||
@@ -1484,6 +1489,8 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
   });
 
   const dedupeId = `dm:${messageId}`;
+
+  await applyPlanRules(automations);
 
   for (const automation of automations) {
     const matchResult = automation.matchAnyWord
