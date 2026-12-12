@@ -8,6 +8,31 @@ import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
 import { mayEnter } from "@/lib/access";
 
+/**
+ * Sign-up with a password does not prove the address belongs to the person.
+ * When the real owner of the address arrives through Google, which does prove
+ * it, a password set by someone else on that unverified account is removed
+ * and its sessions end, before Google joins the account.
+ */
+async function claimUnverifiedAccount(email: string): Promise<void> {
+  const existing = await prisma.user.findFirst({
+    where: { email: { equals: email.trim(), mode: "insensitive" } },
+    select: { id: true, passwordHash: true, emailVerified: true },
+  });
+  if (!existing) return;
+  if (existing.passwordHash && !existing.emailVerified) {
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: existing.id },
+        data: { passwordHash: null, emailVerified: new Date() },
+      }),
+      prisma.session.deleteMany({ where: { userId: existing.id } }),
+    ]);
+  } else if (!existing.emailVerified) {
+    await prisma.user.update({ where: { id: existing.id }, data: { emailVerified: new Date() } });
+  }
+}
+
 type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 
 const emailFrom = process.env.EMAIL_FROM ?? "OpenReply <login@example.com>";
@@ -70,7 +95,12 @@ export const authConfig = {
       if (account?.provider === "google" && profile?.email_verified === false) {
         return false;
       }
-      return mayEnter(user?.email ?? profile?.email);
+      const email = user?.email ?? profile?.email;
+      if (!(await mayEnter(email))) return false;
+      if (account?.provider === "google" && email) {
+        await claimUnverifiedAccount(email);
+      }
+      return true;
     },
     async session({ session, user }) {
       if (session.user) {
