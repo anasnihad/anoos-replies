@@ -5,6 +5,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
+import Link from "next/link";
+import { usePlan } from "@/lib/billing/use-plan";
 
 interface SettingsData {
   workspace: {
@@ -55,6 +57,7 @@ export default function SettingsPage() {
     null
   );
   const [loading, setLoading] = useState(true);
+  const planInfo = usePlan();
   const [busy, setBusy] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"ADMIN" | "MEMBER">("MEMBER");
@@ -142,13 +145,20 @@ export default function SettingsPage() {
 
       <section className="panel flex items-center justify-between gap-4 p-4 sm:p-6">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-muted">{t("Usage")}</p>
-          <p className="mt-1 text-2xl font-black">{t("Free forever")}</p>
-          <p className="mt-1 text-sm text-muted">{t("All features unlocked")}</p>
+          <p className="text-xs font-semibold tracking-wide text-muted">{t("Your plan")}</p>
+          <p className="display mt-2 text-3xl">
+            {planInfo?.plan === "OWNER" ? t("Founder") : planInfo?.plan === "PRO" ? t("Pro") : planInfo ? t("Free") : "…"}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            {planInfo?.plan === "OWNER"
+              ? t("Every feature is open for you, with no limit.")
+              : t("DMs sent this week") + `: ${(planInfo?.usedThisWeek ?? 0).toLocaleString("en-US")}` +
+                (planInfo?.weeklyLimit ? ` / ${planInfo.weeklyLimit.toLocaleString("en-US")}` : "")}
+          </p>
         </div>
-        <span className="rounded-md border border-success/60 bg-success/15 px-3 py-1 text-sm font-bold text-success">
-          ∞
-        </span>
+        <Link href="/billing" className="shrink-0 rounded border border-border px-4 py-2 text-sm font-medium text-muted hover:text-foreground">
+          {t("Subscription")}
+        </Link>
       </section>
 
       <section className="panel rounded-2xl p-4 sm:p-6 space-y-3">
@@ -348,14 +358,15 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between gap-3 py-3">
           <div>
             <p className="text-sm font-medium text-foreground">
-              {t("DMs sent this month")}
+              {t("DMs sent this week")}
             </p>
             <p className="text-xs text-muted mt-0.5">
-              {t("Self-hosted — no plan limits.")}
+              {t("The count starts again every Saturday.")}
             </p>
           </div>
           <span className="text-sm font-semibold text-foreground">
-            {data?.workspace.dmsSentThisPeriod ?? 0}
+            {(planInfo?.usedThisWeek ?? 0).toLocaleString("en-US")}
+            {planInfo?.weeklyLimit ? ` / ${planInfo.weeklyLimit.toLocaleString("en-US")}` : ""}
           </span>
         </div>
       </section>
