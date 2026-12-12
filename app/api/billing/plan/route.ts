@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { prisma } from "@/lib/db/client";
-import { planOfWorkspace, PRO_PRICE_USD, weekStart } from "@/lib/billing/plan";
+import { planOfWorkspace, weekStart } from "@/lib/billing/plan";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,6 @@ export async function GET() {
       followGate: plan.followGate,
       proUntil: plan.proUntil,
       proPeriod: plan.proPeriod,
-      prices: PRO_PRICE_USD,
     },
   });
 }
