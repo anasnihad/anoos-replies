@@ -3,8 +3,8 @@ import { prisma } from "@/lib/db/client";
 /**
  * Who may get into ANOOS SH R.
  *
- * Anyone may create an account (email and password, or Google) and use the
- * free plan. Only someone with an account can sign in. The helpers below about
+ * Anyone with a Gmail or iCloud address may create an account (email and
+ * password, or Google). Only someone with an account can sign in. The helpers below about
  * allow-lists and invitations are kept for the team and invite features.
  */
 
@@ -65,6 +65,11 @@ export async function maySignUp(
   return isPlausibleEmail(normalizeEmail(email));
 }
 
+/** Accounts are for Gmail and Apple iCloud addresses only. */
+export const ALLOWED_EMAIL_DOMAINS = ["gmail.com", "googlemail.com", "icloud.com", "me.com", "mac.com"];
+
 function isPlausibleEmail(address: string): boolean {
-  return address.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
+  if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return false;
+  const domain = address.slice(address.lastIndexOf("@") + 1);
+  return ALLOWED_EMAIL_DOMAINS.includes(domain);
 }
