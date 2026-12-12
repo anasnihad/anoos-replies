@@ -55,7 +55,7 @@ export default async function SignupPage({
       : params.error === "mismatch"
         ? t("The two passwords do not match.")
         : params.error === "not_allowed"
-          ? t("This email is not invited. Ask the owner for an invitation.")
+          ? t("Enter a valid email address.")
           : params.error === "exists"
             ? t("This email already has an account. Sign in instead.")
             : null;
@@ -100,7 +100,7 @@ export default async function SignupPage({
                 <span>{BRAND_NAME[locale]}</span>
               </h1>
               <p className="heading-6" style={{ fontWeight: 300, marginTop: 12 }}>{t("Create your account")}</p>
-              <p className="body-6 muted">{t("Only people the owner invited can create an account.")}</p>
+              <p className="body-6 muted">{t("Free account. Start replying in a minute.")}</p>
             </div>
 
             {notice && <p className="notice body-6">{notice}</p>}
