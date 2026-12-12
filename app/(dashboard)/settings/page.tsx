@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
-import Link from "next/link";
 import { usePlan } from "@/lib/billing/use-plan";
 
 interface SettingsData {
@@ -142,24 +141,6 @@ export default function SettingsPage() {
       <Suspense fallback={null}>
         <InstagramConnectNotice />
       </Suspense>
-
-      <section className="panel flex items-center justify-between gap-4 p-4 sm:p-6">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-muted">{t("Your plan")}</p>
-          <p className="display mt-2 text-3xl">
-            {planInfo?.plan === "OWNER" ? t("Founder") : planInfo?.plan === "PRO" ? t("Pro") : planInfo ? t("Free") : "…"}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            {planInfo?.plan === "OWNER"
-              ? t("Every feature is open for you, with no limit.")
-              : t("DMs sent this week") + `: ${(planInfo?.usedThisWeek ?? 0).toLocaleString("en-US")}` +
-                (planInfo?.weeklyLimit ? ` / ${planInfo.weeklyLimit.toLocaleString("en-US")}` : "")}
-          </p>
-        </div>
-        <Link href="/billing" className="shrink-0 rounded border border-border px-4 py-2 text-sm font-medium text-muted hover:text-foreground">
-          {t("Subscription")}
-        </Link>
-      </section>
 
       <section className="panel rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="text-base font-semibold">{t("Interface language")}</h2>
