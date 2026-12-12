@@ -544,5 +544,8 @@
   "or ${price} a year": "أو ${price} سنويا",
   "{n} DMs a week": "{n} رسالة في الأسبوع",
   "{n} Instagram accounts": "حسابات إنستغرام: {n}",
-  "{n} campaigns": "الحملات: {n}"
+  "{n} campaigns": "الحملات: {n}",
+  "Use a Gmail or iCloud email.": "استخدم بريد Gmail أو iCloud.",
+  "Sign up with your Gmail or iCloud email.": "سجل ببريدك على Gmail أو iCloud.",
+  "Only Gmail or iCloud emails can sign in.": "الدخول متاح فقط ببريد Gmail أو iCloud."
 }
