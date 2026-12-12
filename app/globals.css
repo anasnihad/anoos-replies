@@ -1,42 +1,87 @@
 @import "tailwindcss";
 
-/* Anoos Replies (انوس للردود) — design system.
-   Palette: deep teal #00666B, burnt orange #DD6F30, cocoa #3B2621,
-   cream #EFE3CA, peach #EDB9A1, mauve grey #ADA4A6. */
+/* ANOOS SH R — design system.
+   Deep space navy, one electric blue, glass surfaces, thin grid lines and
+   pill buttons with a white dot. Large headlines are light, not bold. */
 
 @theme inline {
-  /* Dark app shell built from the reference palette. */
-  --color-background: #15100e;
-  --color-foreground: #f4eadb;
-  --color-surface: #221917;
-  --color-surface-hover: #2e2320;
-  --color-border: #372a26;
-  --color-border-hover: #4d3c37;
-  --color-muted: #ada4a6;
-  --color-accent: #00838a;
-  --color-accent-hover: #00666b;
-  --color-accent-soft: #5fc3c8;
-  --color-live: #ef7d3c;
-  --color-success: #2fbf71;
-  --color-error: #f0624d;
-  --color-warning: #dd6f30;
+  --color-background: #03060d;
+  --color-foreground: #eef4ff;
+  --color-surface: #08101f;
+  --color-surface-hover: #0f1a31;
+  --color-border: #18284a;
+  --color-border-hover: #27406f;
+  --color-muted: #8ea2c4;
+  --color-accent: #2f7bf6;
+  --color-accent-hover: #2163d4;
+  --color-accent-soft: #9cc6ff;
+  --color-live: #5aa8ff;
+  --color-success: #3ed598;
+  --color-error: #ff6b7d;
+  --color-warning: #ffb547;
   --font-sans: system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
+:root {
+  --glow: 47 123 246;
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(255, 255, 255, 0.075);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --grid-line: rgba(156, 198, 255, 0.07);
+}
+
 html {
   color-scheme: dark;
+  background: var(--color-background);
 }
 
 body {
-  background: var(--color-background);
+  background: transparent;
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  isolation: isolate;
+}
+
+/* Fixed backdrop: a blue glow from the top, a softer one from the corner, a
+   faint grid that fades out toward the edges, and a few points of light.
+   Pseudo-elements, because iOS ignores background-attachment: fixed. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgb(var(--glow) / 0.38), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 100% 100%, rgb(30 92 210 / 0.22), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 0% 60%, rgb(30 92 210 / 0.12), transparent 70%),
+    var(--color-background);
+}
+body::after {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 22%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 14%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1.4px 1.4px at 64% 72%, rgba(156, 198, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 28% 84%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 90% 48%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 120px 120px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+}
+
+::selection {
+  background: rgb(var(--glow) / 0.45);
+  color: #fff;
 }
 
 /* Focus ring — visible, for keyboard users. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 2px;
 }
 
@@ -46,6 +91,15 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline-offset: 1px;
+}
+
+/* Fields sit on glass, so they get a translucent fill instead of a flat one.
+   In the base layer, so a utility class on a field still wins. */
+@layer base {
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+    background-color: rgba(3, 6, 13, 0.55);
+    border-color: var(--glass-line);
+  }
 }
 
 /* iOS Safari zooms the whole page in when a focused field's text is under 16px,
@@ -59,19 +113,71 @@ select:focus-visible {
   }
 }
 
-/* Panel — flat container. Replaces .glass / .glass-strong. */
-.panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-}
-
-/* Kept as no-op aliases so existing markup degrades to plain surfaces
-   instead of breaking. Prefer .panel in new code. */
+/* Panel — frosted glass card. */
+.panel,
 .glass,
 .glass-strong {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--glass-line);
+  border-radius: 1.25rem;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+}
+.glass-strong {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+}
+
+/* Primary actions are glowing pills, whatever radius the markup asked for. */
+:where(button, a).bg-accent {
+  border-radius: 9999px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 0 0 1px rgba(156, 198, 255, 0.35), 0 10px 30px -10px rgb(var(--glow) / 0.85);
+}
+
+/* Secondary actions (bordered, muted links and buttons) become glass pills. */
+:where(button, a).border.border-border.text-muted {
+  border-radius: 9999px;
+  background-color: var(--glass);
+  border-color: var(--glass-line);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Softer corners on fields, to match the cards. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+  border-radius: 0.875rem;
+}
+
+/* Chip: a glass pill with a white dot, used for status labels. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  flex-shrink: 0;
+}
+
+/* Headline type: light weight, tight tracking, with a dimmed part. */
+.display {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.display-dim {
+  color: var(--color-muted);
 }
 
 .gradient-mesh {

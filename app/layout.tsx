@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "انوس للردود | Anoos Replies",
+  title: "ANOOS SH R | ردود إنستغرام التلقائية",
   description:
     "ردود تلقائية على تعليقات ورسائل إنستغرام — Instagram comment-to-DM automation for @anas_nihadsh and @nassh.7.",
   keywords: [
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "انوس للردود",
-    statusBarStyle: "default",
+    title: "ANOOS SH R",
+    statusBarStyle: "black-translucent",
   },
   icons: {
     icon: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#00666b",
+  themeColor: "#03060d",
   width: "device-width",
   initialScale: 1,
   // Installed on iOS the app owns the full screen, notch included; the safe
