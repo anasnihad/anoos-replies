@@ -9,6 +9,9 @@ const { mockPrisma } = vi.hoisted(() => ({
 
 vi.mock("@/lib/db/client", () => ({ prisma: mockPrisma }));
 
+// Plans are off on the live site; these tests check the rules for when they return.
+process.env.PLANS_ENABLED = "1";
+
 import {
   applyPlanRules,
   followGateAllowedFor,
@@ -25,6 +28,12 @@ beforeEach(() => {
 
 describe("planFor", () => {
   const now = new Date("2026-12-12T12:00:00Z");
+
+  it("gives everyone every feature while plans are off", () => {
+    process.env.PLANS_ENABLED = "";
+    expect(planFor("someone@gmail.com", null, now)).toBe("OWNER");
+    process.env.PLANS_ENABLED = "1";
+  });
 
   it("gives the founder everything, whatever the Pro date", () => {
     expect(planFor("ANASABUSNEINEH7@gmail.com", null, now)).toBe("OWNER");
