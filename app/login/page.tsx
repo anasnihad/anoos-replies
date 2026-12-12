@@ -80,7 +80,7 @@ export default async function LoginPage({
     params.pw === "wrong"
       ? t("Wrong email or password.")
       : params.error === "AccessDenied"
-        ? t("This account is not registered. Ask the owner for an invitation, then create your account.")
+        ? t("Sign-in was refused. Check the email and try again.")
         : params.error
           ? t("Sign-in did not work. Try again.")
           : null;
