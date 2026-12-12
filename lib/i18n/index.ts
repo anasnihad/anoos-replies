@@ -10,7 +10,7 @@ const ar = arCatalog satisfies Record<MessageKey, string>;
 const catalogs: Record<Exclude<Locale, "en">, Record<MessageKey, string>> = { ar };
 
 export const DEFAULT_LOCALE: Locale = "ar";
-export const BRAND_NAME = { ar: "انوس للردود", en: "Anoos Replies" } as const;
+export const BRAND_NAME = { ar: "ANOOS SH R", en: "ANOOS SH R" } as const;
 
 export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "ar";
