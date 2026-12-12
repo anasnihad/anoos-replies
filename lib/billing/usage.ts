@@ -1,16 +1,16 @@
 import { prisma } from "@/lib/db/client";
 import type { Prisma } from "@/app/generated/prisma/client";
+import { planOfWorkspace, weekStart } from "@/lib/billing/plan";
 
-// Self-hosted build: usage is still counted per month so the dashboard can
-// report volume, but no cap is enforced. Meta's own rate limits apply instead.
-// Must stay within PostgreSQL int4 range, since dmsSentThisPeriod is an Int
-// column and this value is used in a `less-than` comparison against it. Two
-// billion DMs/month is effectively unlimited without overflowing the column.
-const MONTHLY_DM_LIMIT = 2_000_000_000;
-
+// DMs are counted per week (from Saturday, Amman time) and capped by the
+// workspace's plan: 10,000 on Free, 50,000 on Pro, none for the founder.
+// Meta's own rate limits apply on top. The period column keeps its old name.
 function getMonthStart(date = new Date()): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
+  return weekStart(date);
 }
+
+// The fields the plan is worked out from, read together with the counter.
+const PLAN_FIELDS = { ownerId: true, proUntil: true, proPeriod: true } as const;
 
 async function resetUsageIfNeededTx(
   tx: Prisma.TransactionClient,
@@ -57,6 +57,7 @@ export async function reserveWorkspaceDMSend(
       select: {
         usagePeriodStart: true,
         dmsSentThisPeriod: true,
+        ...PLAN_FIELDS,
       },
     });
 
@@ -70,7 +71,7 @@ export async function reserveWorkspaceDMSend(
       };
     }
 
-    const limit = MONTHLY_DM_LIMIT;
+    const limit = (await planOfWorkspace(workspace)).weeklyLimit;
 
     if (workspace.dmsSentThisPeriod >= limit) {
       return {
@@ -129,6 +130,7 @@ export async function canSendDMForWorkspace(workspaceId: string): Promise<{
     where: { id: workspaceId },
     select: {
       dmsSentThisPeriod: true,
+      ...PLAN_FIELDS,
     },
   });
 
@@ -136,7 +138,7 @@ export async function canSendDMForWorkspace(workspaceId: string): Promise<{
     return { allowed: false, remaining: 0, limit: 0 };
   }
 
-  const limit = MONTHLY_DM_LIMIT;
+  const limit = (await planOfWorkspace(workspace)).weeklyLimit;
   const remaining = Math.max(0, limit - workspace.dmsSentThisPeriod);
 
   return {
