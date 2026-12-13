@@ -10,6 +10,8 @@ import Link from "next/link";
 import { ArrowUpRightIcon, CaretLeftIcon } from "@/components/site/icons";
 import { redirect } from "next/navigation";
 import { checkPasswordSignIn } from "@/lib/password-auth";
+import { sendConfirmationEmail } from "@/lib/email-verification";
+import { smtpServer } from "@/lib/mail";
 import { safeCallbackPath, startSession } from "@/lib/session-cookie";
 import "../site.css";
 
@@ -34,6 +36,9 @@ export default async function LoginPage({
     pw?: string;
     error?: string;
     created?: string;
+    verify?: string;
+    email?: string;
+    resent?: string;
   }>;
 }) {
   const { t, locale } = await getI18n();
@@ -72,12 +77,20 @@ export default async function LoginPage({
     ? `/campaigns/new?template=${selectedTemplate.slug}`
     : null;
   const safeCallback = safeCallbackPath(params.callbackUrl ?? templateCallbackUrl);
-  const emailEnabled = Boolean(process.env.RESEND_API_KEY || process.env.EMAIL_SERVER);
+  const emailEnabled = Boolean(process.env.RESEND_API_KEY || smtpServer());
   const signupHref =
     safeCallback === "/dashboard" ? "/signup" : `/signup?callbackUrl=${encodeURIComponent(safeCallback)}`;
 
+  const unconfirmedEmail =
+    params.pw === "unverified" || params.verify === "invalid" ? (params.email ?? "") : "";
   const notice =
-    params.pw === "wrong"
+    params.resent === "1"
+      ? t("If this account still needs confirming, a new link is on its way.")
+      : params.pw === "unverified"
+      ? t("Confirm your email first: open the link we sent you.")
+      : params.verify === "invalid"
+      ? t("This confirmation link has expired or was already used.")
+      : params.pw === "wrong"
       ? t("Wrong email or password.")
       : params.error === "AccessDenied"
         ? t("Only Gmail or iCloud emails can sign in.")
@@ -87,16 +100,24 @@ export default async function LoginPage({
 
   async function signInWithPassword(formData: FormData) {
     "use server";
-    const userId = await checkPasswordSignIn(
-      String(formData.get("email") ?? ""),
-      String(formData.get("password") ?? "")
-    );
-    if (!userId) {
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const result = await checkPasswordSignIn(email, String(formData.get("password") ?? ""));
+    if (!result.ok) {
+      if (result.reason === "unverified") {
+        redirect(`/login?pw=unverified&email=${encodeURIComponent(email)}&callbackUrl=${encodeURIComponent(safeCallback)}`);
+      }
       await new Promise((resolve) => setTimeout(resolve, 800));
       redirect(`/login?pw=wrong&callbackUrl=${encodeURIComponent(safeCallback)}`);
     }
-    await startSession(userId);
+    await startSession(result.userId);
     redirect(safeCallback);
+  }
+
+  // Answers the same for every address, so it reveals nothing about accounts.
+  async function resendConfirmation(formData: FormData) {
+    "use server";
+    await sendConfirmationEmail(String(formData.get("email") ?? ""));
+    redirect(`/login?resent=1&callbackUrl=${encodeURIComponent(safeCallback)}`);
   }
 
   async function signInWithGoogle() {
@@ -143,6 +164,15 @@ export default async function LoginPage({
               <p className="notice body-6">{t("Your account is ready. Sign in.")}</p>
             )}
             {!checkEmail && notice && <p className="notice body-6">{notice}</p>}
+
+            {!checkEmail && unconfirmedEmail && (
+              <form action={resendConfirmation}>
+                <input type="hidden" name="email" value={unconfirmedEmail} />
+                <button type="submit" className="btn button-md" style={{ width: "100%" }}>
+                  {t("Send the confirmation link again")}
+                </button>
+              </form>
+            )}
 
             {!checkEmail && GOOGLE_ENABLED && (
               <form action={signInWithGoogle}>
