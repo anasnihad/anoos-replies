@@ -547,5 +547,13 @@
   "{n} campaigns": "الحملات: {n}",
   "Use a Gmail or iCloud email.": "استخدم بريد Gmail أو iCloud.",
   "Sign up with your Gmail or iCloud email.": "سجل ببريدك على Gmail أو iCloud.",
-  "Only Gmail or iCloud emails can sign in.": "الدخول متاح فقط ببريد Gmail أو iCloud."
+  "Only Gmail or iCloud emails can sign in.": "الدخول متاح فقط ببريد Gmail أو iCloud.",
+  "Confirm your email": "أكد بريدك",
+  "We sent a confirmation link to {email}. Open it to activate your account.": "بعثنا رابط تأكيد إلى {email}. افتحه لتفعيل حسابك.",
+  "If this account still needs confirming, a new link is on its way.": "إذا كان الحساب بحاجة لتأكيد، فالرابط الجديد في الطريق إليك.",
+  "Not there? Check the spam folder, or send it again.": "ما وصلك؟ تفقد مجلد الرسائل غير المرغوب فيها (Spam)، أو أعد الإرسال.",
+  "Send the link again": "أعد إرسال الرابط",
+  "Confirm your email first: open the link we sent you.": "أكد بريدك أولا: افتح الرابط الذي بعثناه لك.",
+  "This confirmation link has expired or was already used.": "انتهت صلاحية رابط التأكيد أو استخدم من قبل.",
+  "Send the confirmation link again": "أعد إرسال رابط التأكيد"
 }
