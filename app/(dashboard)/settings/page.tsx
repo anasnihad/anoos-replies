@@ -3,6 +3,7 @@
 import LanguageSwitcher from "@/components/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
 import { Suspense, useEffect, useState } from "react";
+import AccountPrivacy from "@/components/account-privacy";
 import type { AccountOption } from "@/components/account-select";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
 import { usePlan } from "@/lib/billing/use-plan";
@@ -351,6 +352,8 @@ export default function SettingsPage() {
           </span>
         </div>
       </section>
+
+      <AccountPrivacy />
     </div>
   );
 }
