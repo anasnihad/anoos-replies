@@ -8,6 +8,7 @@ import { LogoMark } from "@/components/site/logo";
 import { siteClass } from "@/components/site/shell";
 import { MIN_PASSWORD_LENGTH, signUpWithPassword } from "@/lib/password-auth";
 import { safeCallbackPath, startSession } from "@/lib/session-cookie";
+import { sendConfirmationEmail } from "@/lib/email-verification";
 import "../site.css";
 
 export async function generateMetadata() {
@@ -21,7 +22,7 @@ export async function generateMetadata() {
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ invite?: string; callbackUrl?: string; error?: string }>;
+  searchParams: Promise<{ invite?: string; callbackUrl?: string; error?: string; sent?: string; email?: string }>;
 }) {
   const { t, locale } = await getI18n();
   const params = await searchParams;
@@ -76,8 +77,20 @@ export default async function SignupPage({
       if (result.reason === "not_allowed") await new Promise((resolve) => setTimeout(resolve, 800));
       return fail(result.reason);
     }
+    if (result.mustConfirm) {
+      redirect(`/signup?sent=1&email=${encodeURIComponent(email.trim().toLowerCase())}`);
+    }
     await startSession(result.userId);
     redirect(inviteToken ? "/dashboard" : safeCallback);
+  }
+
+  // Sent from the "check your email" screen; it answers the same whatever the
+  // address, so it cannot reveal which emails have accounts.
+  async function resendConfirmation(formData: FormData) {
+    "use server";
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    await sendConfirmationEmail(email);
+    redirect(`/signup?sent=2&email=${encodeURIComponent(email)}`);
   }
 
   async function signUpWithGoogle() {
@@ -87,6 +100,42 @@ export default async function SignupPage({
 
   const loginHref =
     safeCallback === "/dashboard" ? "/login" : `/login?callbackUrl=${encodeURIComponent(safeCallback)}`;
+
+  if (params.sent && params.email) {
+    return (
+      <div className={`${siteClass} auth`}>
+        <div style={{ width: "100%", maxWidth: 416 }}>
+          <div className="auth-card">
+            <div>
+              <div className="auth-head">
+                <h1 className="wordmark" dir="ltr" style={{ fontSize: 30, lineHeight: "40px" }}>
+                  <LogoMark className="wordmark-mark" />
+                  <span>{BRAND_NAME[locale]}</span>
+                </h1>
+                <p className="heading-6" style={{ fontWeight: 300, marginTop: 12 }}>{t("Confirm your email")}</p>
+                <p className="body-6 muted">
+                  {t("We sent a confirmation link to {email}. Open it to activate your account.", { email: `\u2068${params.email}\u2069` })}
+                </p>
+              </div>
+              {params.sent === "2" && <p className="notice body-6">{t("If this account still needs confirming, a new link is on its way.")}</p>}
+              <p className="caption-4 muted" style={{ textAlign: "center" }}>{t("Not there? Check the spam folder, or send it again.")}</p>
+              <form action={resendConfirmation}>
+                <input type="hidden" name="email" value={params.email} />
+                <button type="submit" className="btn button-md" style={{ width: "100%" }}>
+                  {t("Send the link again")}
+                </button>
+              </form>
+              <p className="body-6" style={{ textAlign: "center" }}>
+                <Link href={loginHref} style={{ textDecoration: "underline" }}>
+                  {t("Sign in")}
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`${siteClass} auth`}>
