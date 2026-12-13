@@ -12,6 +12,8 @@ import { redirect } from "next/navigation";
 import { checkPasswordSignIn } from "@/lib/password-auth";
 import { sendConfirmationEmail } from "@/lib/email-verification";
 import { smtpServer } from "@/lib/mail";
+import { savedAccounts } from "@/lib/account-sessions";
+import { switchAccountAction } from "@/lib/account-actions";
 import { safeCallbackPath, startSession } from "@/lib/session-cookie";
 import "../site.css";
 
@@ -39,6 +41,8 @@ export default async function LoginPage({
     verify?: string;
     email?: string;
     resent?: string;
+    add?: string;
+    deleted?: string;
   }>;
 }) {
   const { t, locale } = await getI18n();
@@ -81,10 +85,15 @@ export default async function LoginPage({
   const signupHref =
     safeCallback === "/dashboard" ? "/signup" : `/signup?callbackUrl=${encodeURIComponent(safeCallback)}`;
 
+  const otherAccounts = await savedAccounts();
   const unconfirmedEmail =
     params.pw === "unverified" || params.verify === "invalid" ? (params.email ?? "") : "";
   const notice =
-    params.resent === "1"
+    params.deleted === "1"
+      ? t("Your account and its data were deleted.")
+      : params.add === "1"
+      ? t("Sign in with another account. Your other account stays signed in.")
+      : params.resent === "1"
       ? t("If this account still needs confirming, a new link is on its way.")
       : params.pw === "unverified"
       ? t("Confirm your email first: open the link we sent you.")
@@ -164,6 +173,19 @@ export default async function LoginPage({
               <p className="notice body-6">{t("Your account is ready. Sign in.")}</p>
             )}
             {!checkEmail && notice && <p className="notice body-6">{notice}</p>}
+
+            {!checkEmail && otherAccounts.length > 0 && (
+              <div style={{ display: "grid", gap: 8 }}>
+                <p className="caption-4 muted" style={{ textAlign: "center" }}>{t("Continue as")}</p>
+                {otherAccounts.map((account) => (
+                  <form key={account.userId} action={switchAccountAction.bind(null, account.userId)}>
+                    <button type="submit" className="btn button-md" style={{ width: "100%" }} dir="ltr">
+                      {account.email}
+                    </button>
+                  </form>
+                ))}
+              </div>
+            )}
 
             {!checkEmail && unconfirmedEmail && (
               <form action={resendConfirmation}>
