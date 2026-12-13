@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
 import { planOfWorkspaceId } from "@/lib/billing/plan";
+import { savedAccounts } from "@/lib/account-sessions";
 
 export async function generateMetadata() {
   const { t } = await getI18n();
@@ -35,6 +36,8 @@ export default async function DashboardLayout({
     select: { username: true },
   });
 
+  const others = await savedAccounts(session.user.id);
+
   return (
     <I18nProvider locale={locale}>
       <DashboardShell
@@ -42,6 +45,8 @@ export default async function DashboardLayout({
         plan={plan}
         instagramUsername={accounts[0]?.username ?? null}
         instagramAccountCount={accounts.length}
+        accountEmail={session.user.email ?? ""}
+        otherAccounts={others.map((a) => ({ userId: a.userId, email: a.email }))}
       >
         {children}
       </DashboardShell>
