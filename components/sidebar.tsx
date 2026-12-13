@@ -12,6 +12,8 @@ import { BRAND_NAME } from "@/lib/i18n";
 import { LogoMark } from "@/components/site/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { addAccountAction, signOutAction, switchAccountAction } from "@/lib/account-actions";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard" },
@@ -29,6 +31,8 @@ interface SidebarProps {
   onClose: () => void;
   workspaceName: string;
   plan: "FREE" | "PRO" | "OWNER";
+  accountEmail: string;
+  otherAccounts: { userId: string; email: string }[];
 }
 
 export default function Sidebar({
@@ -36,7 +40,10 @@ export default function Sidebar({
   onClose,
   workspaceName,
   plan,
+  accountEmail,
+  otherAccounts,
 }: SidebarProps) {
+  const [accountsOpen, setAccountsOpen] = useState(false);
   void plan; // plans are off; kept in the props for when they return
   const items = navItems;
   const { t, locale } = useI18n();
@@ -103,10 +110,70 @@ export default function Sidebar({
           })}
         </nav>
 
-        <div className="px-5 py-4 border-t border-white/10">
-          <div className="mb-4"><LanguageSwitcher /></div>
-          <p className="text-sm text-foreground truncate">{workspaceName}</p>
+        <div
+          className="px-4 py-4 border-t border-white/10 space-y-3"
+          style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+        >
+          <LanguageSwitcher />
 
+          <div className="glass rounded-2xl p-3 space-y-2">
+            <button
+              type="button"
+              onClick={() => setAccountsOpen((open) => !open)}
+              aria-expanded={accountsOpen}
+              className="w-full flex items-center gap-3 text-start"
+            >
+              <span
+                aria-hidden="true"
+                className="h-8 w-8 shrink-0 rounded-full bg-accent/20 border border-white/15 flex items-center justify-center text-sm text-white uppercase"
+              >
+                {(accountEmail || "?").slice(0, 1)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-foreground truncate" dir="ltr">{accountEmail}</span>
+                <span className="block text-xs text-muted truncate">{workspaceName}</span>
+              </span>
+              <span aria-hidden="true" className={`text-muted text-xs transition-transform ${accountsOpen ? "rotate-180" : ""}`}>▾</span>
+            </button>
+
+            {accountsOpen && (
+              <div className="pt-2 border-t border-white/10 space-y-1">
+                {otherAccounts.length > 0 && (
+                  <p className="px-2 pt-1 text-xs text-muted">{t("Switch account")}</p>
+                )}
+                {otherAccounts.map((account) => (
+                  <form key={account.userId} action={switchAccountAction.bind(null, account.userId)}>
+                    <button
+                      type="submit"
+                      className="w-full flex items-center gap-2 px-2 py-2 rounded-xl text-sm text-foreground hover:bg-white/[0.06]"
+                    >
+                      <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-xs uppercase">
+                        {(account.email || "?").slice(0, 1)}
+                      </span>
+                      <span className="truncate" dir="ltr">{account.email}</span>
+                    </button>
+                  </form>
+                ))}
+                <form action={addAccountAction}>
+                  <button type="submit" className="w-full px-2 py-2 rounded-xl text-sm text-start text-foreground hover:bg-white/[0.06]">
+                    + {t("Add another account")}
+                  </button>
+                </form>
+                <Link
+                  href="/privacy"
+                  onClick={onClose}
+                  className="block px-2 py-2 rounded-xl text-sm text-muted hover:text-foreground hover:bg-white/[0.06]"
+                >
+                  {t("Privacy")}
+                </Link>
+                <form action={signOutAction}>
+                  <button type="submit" className="w-full px-2 py-2 rounded-xl text-sm text-start text-error hover:bg-white/[0.06]">
+                    {t("Sign out")}
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
         </div>
       </aside>
     </>

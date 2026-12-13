@@ -11,6 +11,8 @@ interface DashboardShellProps {
   plan: "FREE" | "PRO" | "OWNER";
   instagramUsername: string | null;
   instagramAccountCount: number;
+  accountEmail: string;
+  otherAccounts: { userId: string; email: string }[];
 }
 
 export default function DashboardShell({
@@ -19,6 +21,8 @@ export default function DashboardShell({
   plan,
   instagramUsername,
   instagramAccountCount,
+  accountEmail,
+  otherAccounts,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -31,6 +35,8 @@ export default function DashboardShell({
         onClose={() => setSidebarOpen(false)}
         workspaceName={workspaceName}
         plan={plan}
+        accountEmail={accountEmail}
+        otherAccounts={otherAccounts}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
