@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/db/client";
 import { getBaseUrl } from "@/lib/env";
 import { canEmailAnyone, sendMail } from "@/lib/mail";
+import { confirmEmailMessage } from "@/lib/mail-templates";
 
 /**
  * Confirming the address of an account made with a password. The link carries
@@ -24,31 +25,6 @@ export function emailConfirmationRequired(): boolean {
 export function confirmationLink(email: string, token: string): string {
   const query = new URLSearchParams({ email: normalize(email), token });
   return `${getBaseUrl()}/verify-email?${query.toString()}`;
-}
-
-function messageFor(link: string) {
-  const subject = "أكد بريدك في ANOOS SH R";
-  const text = [
-    "أهلا،",
-    "اضغط الرابط لتأكيد بريدك وتفعيل حسابك في ANOOS SH R:",
-    link,
-    "الرابط صالح 24 ساعة. إذا ما أنشأت حسابا، تجاهل هذه الرسالة.",
-  ].join("\n\n");
-  const html = `<!doctype html>
-<html lang="ar" dir="rtl">
-  <body style="margin:0;background:#03060d;font-family:Tahoma,Arial,sans-serif;color:#e8eefc">
-    <div style="max-width:480px;margin:0 auto;padding:32px 20px;text-align:center">
-      <p style="font-size:22px;letter-spacing:4px;color:#ffffff;margin:0 0 24px" dir="ltr">&#10022; ANOOS SH R</p>
-      <div style="background:#08101f;border:1px solid #18284a;border-radius:20px;padding:28px 22px">
-        <p style="font-size:20px;margin:0 0 12px;color:#ffffff">أكد بريدك</p>
-        <p style="font-size:15px;line-height:26px;margin:0 0 24px;color:#8ea2c4">اضغط الزر لتأكيد بريدك وتفعيل حسابك.</p>
-        <a href="${link}" style="display:inline-block;background:#2f7bf6;color:#ffffff;text-decoration:none;font-size:16px;padding:14px 32px;border-radius:999px">تأكيد البريد</a>
-        <p style="font-size:13px;line-height:22px;margin:24px 0 0;color:#8ea2c4">الرابط صالح 24 ساعة. إذا ما أنشأت حسابا، تجاهل هذه الرسالة.</p>
-      </div>
-    </div>
-  </body>
-</html>`;
-  return { subject, text, html };
 }
 
 /**
@@ -79,7 +55,7 @@ export async function sendConfirmationEmail(email: string): Promise<boolean> {
       data: { identifier, token: hash(token), expires: new Date(Date.now() + LIFETIME_MS) },
     }),
   ]);
-  return sendMail({ to: address, ...messageFor(confirmationLink(address, token)) });
+  return sendMail({ to: address, ...confirmEmailMessage(confirmationLink(address, token)) });
 }
 
 /** Confirms the address for a valid link and returns the user id, else null. */

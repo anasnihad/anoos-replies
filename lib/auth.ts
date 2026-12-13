@@ -7,7 +7,8 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
 import { mayEnter } from "@/lib/access";
-import { mailFrom, smtpServer as smtpServerFor } from "@/lib/mail";
+import { mailFrom, sendMail, smtpServer as smtpServerFor } from "@/lib/mail";
+import { signInLinkMessage } from "@/lib/mail-templates";
 
 /**
  * Sign-up with a password does not prove the address belongs to the person.
@@ -41,6 +42,12 @@ type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 const emailFrom = mailFrom();
 const smtpServer = smtpServerFor();
 
+/** Sends the sign-in link as the Arabic ANOOS SH R email instead of Auth.js's default. */
+async function sendSignInLink({ identifier, url }: { identifier: string; url: string }): Promise<void> {
+  const sent = await sendMail({ to: identifier, ...signInLinkMessage(url) });
+  if (!sent) throw new Error("The sign-in email could not be sent.");
+}
+
 /**
  * Provider id the login form has to sign in with. It differs per transport,
  * so it is derived here rather than hardcoded at the call site.
@@ -57,9 +64,9 @@ export const authConfig = {
   adapter: PrismaAdapter(prisma as unknown as AdapterPrismaClient),
   providers: [
     smtpServer
-      ? Nodemailer({ server: smtpServer, from: emailFrom })
+      ? Nodemailer({ server: smtpServer, from: emailFrom, sendVerificationRequest: sendSignInLink })
       : process.env.RESEND_API_KEY
-        ? Resend({ apiKey: process.env.RESEND_API_KEY, from: emailFrom })
+        ? Resend({ apiKey: process.env.RESEND_API_KEY, from: emailFrom, sendVerificationRequest: sendSignInLink })
         : // No mail service yet: the sign-in link is written to the server
           // log instead of an inbox. Only the deployment's owner can read
           // those logs, and ALLOWED_EMAILS still decides who may ask for one.
