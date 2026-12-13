@@ -3,6 +3,7 @@ import { promisify } from "util";
 import { prisma } from "@/lib/db/client";
 import { mayEnter, maySignUp } from "@/lib/access";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
+import { emailConfirmationRequired, sendConfirmationEmail } from "@/lib/email-verification";
 
 const scrypt = promisify(scryptCb) as (
   password: string,
@@ -42,24 +43,30 @@ export async function createSessionForUser(
   return { sessionToken, expires };
 }
 
-/** The user id for a correct email and password, otherwise null. */
-export async function checkPasswordSignIn(
-  email: string,
-  password: string
-): Promise<string | null> {
+export type PasswordSignIn =
+  | { ok: true; userId: string }
+  | { ok: false; reason: "wrong" | "unverified" };
+
+/**
+ * Checks an email and password. A correct password on an account whose email
+ * is not confirmed yet is refused with "unverified" while confirmation is on.
+ */
+export async function checkPasswordSignIn(email: string, password: string): Promise<PasswordSignIn> {
   const address = normalizeEmail(email);
-  if (!address || !password) return null;
+  if (!address || !password) return { ok: false, reason: "wrong" };
   const user = await prisma.user.findFirst({
     where: { email: { equals: address, mode: "insensitive" } },
-    select: { id: true, passwordHash: true },
+    select: { id: true, passwordHash: true, emailVerified: true },
   });
-  if (!user?.passwordHash) return null;
-  if (!(await verifyPassword(password, user.passwordHash))) return null;
-  return (await mayEnter(address)) ? user.id : null;
+  if (!user?.passwordHash) return { ok: false, reason: "wrong" };
+  if (!(await verifyPassword(password, user.passwordHash))) return { ok: false, reason: "wrong" };
+  if (!(await mayEnter(address))) return { ok: false, reason: "wrong" };
+  if (!user.emailVerified && emailConfirmationRequired()) return { ok: false, reason: "unverified" };
+  return { ok: true, userId: user.id };
 }
 
 export type SignUpResult =
-  | { ok: true; userId: string }
+  | { ok: true; userId: string; mustConfirm: boolean }
   | { ok: false; reason: "short" | "not_allowed" | "exists" };
 
 /**
@@ -77,9 +84,13 @@ export async function signUpWithPassword(
   if (!(await maySignUp(address, inviteToken))) return { ok: false, reason: "not_allowed" };
   const existing = await prisma.user.findFirst({
     where: { email: { equals: address, mode: "insensitive" } },
-    select: { id: true, passwordHash: true },
+    select: { id: true, passwordHash: true, emailVerified: true, _count: { select: { accounts: true } } },
   });
-  if (existing?.passwordHash) return { ok: false, reason: "exists" };
+  // An address that already has a password, signs in with Google, or was
+  // confirmed by a magic link belongs to someone: they sign in, not sign up.
+  if (existing && (existing.passwordHash || existing.emailVerified || existing._count.accounts > 0)) {
+    return { ok: false, reason: "exists" };
+  }
   const passwordHash = await hashPassword(password);
   const user = existing
     ? await prisma.user.update({
@@ -92,7 +103,9 @@ export async function signUpWithPassword(
         select: { id: true },
       });
   await ensureWorkspaceForUser(user.id, address);
-  return { ok: true, userId: user.id };
+  const mustConfirm = emailConfirmationRequired();
+  if (mustConfirm) await sendConfirmationEmail(address);
+  return { ok: true, userId: user.id, mustConfirm };
 }
 
 /** Replaces the password of a signed-in user. */
