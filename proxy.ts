@@ -11,6 +11,13 @@ function hasSessionCookie(request: NextRequest): boolean {
   );
 }
 
+// The address people actually use. Behind a gateway (such as the Netlify one
+// that keeps the site reachable where *.vercel.app is blocked) request.url
+// carries the Vercel host, so redirects are built from the public address.
+function publicUrl(path: string, request: NextRequest): URL {
+  return new URL(path, process.env.NEXTAUTH_URL || request.url);
+}
+
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some(
@@ -20,13 +27,13 @@ export function proxy(request: NextRequest) {
   const isAuthenticated = hasSessionCookie(request);
 
   if (isProtected && !isAuthenticated) {
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = publicUrl("/login", request);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
   if (isLogin && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(publicUrl("/dashboard", request));
   }
 
   return NextResponse.next();
