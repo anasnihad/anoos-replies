@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, { params }: RedirectRouteProps) 
   });
 
   if (!trackedLink) {
-    return NextResponse.redirect(new URL("/", request.url), { status: 302 });
+    return NextResponse.redirect(new URL("/", process.env.NEXTAUTH_URL || request.url), { status: 302 });
   }
 
   await prisma.linkClick.create({
